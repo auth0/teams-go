@@ -12,9 +12,7 @@ import (
 // slug is required.
 //
 // The base URL is derived as https://{teamSlug}.teams.auth0.com (the generated
-// endpoints append /api themselves), while the token audience is derived as
-// https://{teamSlug}.teams.auth0.com/api. option.WithBaseURL overrides where
-// requests are sent without changing the derived audience.
+// endpoints add the /api/v1 prefix themselves). option.WithBaseURL overrides it.
 //
 // Authentication modes (mutually exclusive):
 //   - option.WithTokenSource(tokenSource) — custom oauth2.TokenSource

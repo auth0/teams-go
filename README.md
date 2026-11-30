@@ -33,7 +33,7 @@ The Auth0 Teams Go SDK provides convenient, strongly-typed access to the Auth0 T
 
 This library follows the [same support policy as Go](https://go.dev/doc/devel/release#policy). The last two major Go releases are actively supported, and compatibility issues with older versions are not guaranteed.
 
-- Go 1.25+
+- Go 1.26+
 
 ### Installation
 
@@ -115,7 +115,7 @@ c, err := client.New(
 )
 ```
 
-By default the base URL is derived as `https://{teamSlug}.teams.auth0.com` and the token audience as `https://{teamSlug}.teams.auth0.com/api`. See [examples.md](./examples.md) for telemetry and debug examples.
+By default the base URL is derived as `https://{teamSlug}.teams.auth0.com`. See [examples.md](./examples.md) for telemetry and debug examples.
 
 ## Base URL
 

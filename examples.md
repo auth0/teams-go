@@ -32,17 +32,11 @@ c, err := client.New(
 )
 ```
 
-## URL derivation
+## Base URL
 
-| Value    | Default                                  |
-| -------- | ---------------------------------------- |
-| Base URL | `https://{teamSlug}.teams.auth0.com`     |
-| Audience | `https://{teamSlug}.teams.auth0.com/api` |
-
-The base URL deliberately omits the `/api` suffix because the generated endpoints prepend
-it. The audience includes `/api` because that is the value the Teams API validates.
-
-The base URL can be overridden with `option.WithBaseURL(...)`.
+By default requests go to `https://{teamSlug}.teams.auth0.com`. The generated endpoints add the
+`/api/v1` prefix themselves, so the base URL has no path. Override it with
+`option.WithBaseURL(...)`, for example to point at a test server.
 
 ## Telemetry
 
