@@ -92,9 +92,7 @@ func TestEncodeAuth0ClientInfo(t *testing.T) {
 	assert.Equal(t, info.Env, roundTrip.Env)
 }
 
-// TODO(post-EA): the public M2M options are hidden for the early EA. These
-// helpers build the same core options so the client-credentials code stays
-// covered until the options are re-enabled.
+// The public M2M options are hidden for now, so tests build the core options directly.
 func testClientCredentials(ctx context.Context, tenantDomain, clientID, clientSecret string) *core.ClientCredentialsOption {
 	return &core.ClientCredentialsOption{Context: ctx, TenantDomain: tenantDomain, ClientID: clientID, ClientSecret: clientSecret}
 }
