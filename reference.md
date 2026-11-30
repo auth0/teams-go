@@ -248,7 +248,7 @@ client.Tenants.List(
 <dl>
 <dd>
 
-**tenantName:** `*teams.TenantName` — Filter tenants by name prefix (case-sensitive).
+**tenantName:** `*teams.TenantNamePrefix` — Filter tenants by name prefix (case-sensitive).
     
 </dd>
 </dl>
@@ -353,7 +353,7 @@ This endpoint retrieves all metadata for a specific tenant, including the tenant
 ```go
 client.Tenants.Get(
         context.TODO(),
-        "tenantId",
+        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
     )
 }
 ```
@@ -411,7 +411,7 @@ Delete a tenant from the current team. Tenants tagged as Production cannot be de
 ```go
 client.Tenants.Delete(
         context.TODO(),
-        "tenantId",
+        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
     )
 }
 ```
@@ -453,7 +453,7 @@ client.Tenants.Delete(
 <dl>
 <dd>
 
-This endpoint provide a list of environments associated with the Team where tenants exist.
+This endpoint retrieves a list of host environment identifiers (e.g. 'prod-us-3', 'acme-dev') where tenants associated with the team exist. These identifiers are intended only for use with the /api/v1/members/{member_id}/tenants/{environment} endpoint to list a team member's tenant access, and are not valid for other environment inputs such as the environment filter on /api/v1/tenants.
 </dd>
 </dl>
 </dd>
@@ -496,7 +496,7 @@ client.Environments.List(
 <dl>
 <dd>
 
-This endpoint retrieves a list of all tenants within a specific environment that the team member has access to. Environment identifiers required for this request can be obtained using the /api/v1/environments endpoint, which provides details for all environments where tenants associated with your team exists.
+This endpoint retrieves a list of all tenants within a specific environment that the team member has access to. The host environment identifier required for this request can be obtained using the /api/v1/environments endpoint.
 </dd>
 </dl>
 </dd>
@@ -589,7 +589,7 @@ request := &teams.ListTenantsMembersRequestParameters{
     }
 client.Tenants.Members.List(
         context.TODO(),
-        "tenantId",
+        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
         request,
     )
 }

@@ -66,7 +66,7 @@ type ListTenantsRequestParameters struct {
 	// Filter tenants by locality. For public cloud tenants, matches locality (e.g., 'us', 'eu'). For private cloud tenants, matches the space's primary locality (e.g., 'virginia', 'frankfurt').
 	Locality *string `json:"-" url:"locality,omitempty"`
 	// Filter tenants by name prefix (case-sensitive).
-	TenantName *TenantName `json:"-" url:"tenant_name,omitempty"`
+	TenantName *TenantNamePrefix `json:"-" url:"tenant_name,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -123,7 +123,7 @@ func (l *ListTenantsRequestParameters) SetLocality(locality *string) {
 
 // SetTenantName sets the TenantName field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (l *ListTenantsRequestParameters) SetTenantName(tenantName *TenantName) {
+func (l *ListTenantsRequestParameters) SetTenantName(tenantName *TenantNamePrefix) {
 	l.TenantName = tenantName
 	l.require(listTenantsRequestParametersFieldTenantName)
 }

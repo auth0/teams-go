@@ -144,7 +144,7 @@ func TestSettersListTenantsRequestParameters(t *testing.T) {
 
 	t.Run("SetTenantName", func(t *testing.T) {
 		obj := &ListTenantsRequestParameters{}
-		var fernTestValueTenantName *TenantName
+		var fernTestValueTenantName *TenantNamePrefix
 		obj.SetTenantName(fernTestValueTenantName)
 		assert.Equal(t, fernTestValueTenantName, obj.TenantName)
 		assert.NotNil(t, obj.explicitFields)
@@ -343,7 +343,7 @@ func TestSettersMarkExplicitListTenantsRequestParameters(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ListTenantsRequestParameters{}
-		var fernTestValueTenantName *TenantName
+		var fernTestValueTenantName *TenantNamePrefix
 
 		// Act
 		obj.SetTenantName(fernTestValueTenantName)

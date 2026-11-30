@@ -113,7 +113,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"tenants\": [\n    {\n      \"tenant_id\": \"tenant_id\",\n      \"tenant_name\": \"acme-development-tenant\",\n      \"environment\": \"US-3\",\n      \"environment_tag\": \"development\",\n      \"domain\": \"acme-development-tenant.us.auth0.com\",\n      \"locality\": \"us\",\n      \"created_at\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"next\": \"next\"\n}",
+        "body": "{\n  \"tenants\": [\n    {\n      \"tenant_id\": \"538c9e21-e3d5-4ad6-b3d0-352c62369fb0\",\n      \"tenant_name\": \"acme-development-tenant\",\n      \"environment\": \"US-3\",\n      \"environment_tag\": \"development\",\n      \"domain\": \"acme-development-tenant.us.auth0.com\",\n      \"locality\": \"us\",\n      \"created_at\": \"2024-01-15T09:30:00Z\"\n    }\n  ],\n  \"next\": \"next\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -163,10 +163,10 @@
       }
     },
     {
-      "id": "98fd796c-7332-4171-a80c-c917c9f1640d",
+      "id": "8604286d-edef-49dc-a67c-981df041a3d6",
       "name": "Retrieve all metadata for a specific tenant, including domain, environment, locality, and creation date - default",
       "request": {
-        "urlPathTemplate": "/api/v1/tenants/{tenantId}",
+        "urlPathTemplate": "/api/v1/tenants/{tenant_id}",
         "method": "GET",
         "headers": {
           "Authorization": {
@@ -174,19 +174,19 @@
           }
         },
         "pathParameters": {
-          "tenantId": {
-            "equalTo": "tenantId"
+          "tenant_id": {
+            "equalTo": "538c9e21-e3d5-4ad6-b3d0-352c62369fb0"
           }
         }
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"tenant_id\": \"tenant_id\",\n  \"tenant_name\": \"acme-development-tenant\",\n  \"domain\": \"acme-development-tenant.us.auth0.com\",\n  \"environment\": \"US-3\",\n  \"locality\": \"us\",\n  \"environment_tag\": \"development\",\n  \"created_at\": \"2024-01-15T09:30:00Z\"\n}",
+        "body": "{\n  \"tenant_id\": \"538c9e21-e3d5-4ad6-b3d0-352c62369fb0\",\n  \"tenant_name\": \"acme-development-tenant\",\n  \"domain\": \"acme-development-tenant.us.auth0.com\",\n  \"environment\": \"US-3\",\n  \"locality\": \"us\",\n  \"environment_tag\": \"development\",\n  \"created_at\": \"2024-01-15T09:30:00Z\"\n}",
         "headers": {
           "Content-Type": "application/json"
         }
       },
-      "uuid": "98fd796c-7332-4171-a80c-c917c9f1640d",
+      "uuid": "8604286d-edef-49dc-a67c-981df041a3d6",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -199,10 +199,10 @@
       }
     },
     {
-      "id": "c5f20226-ee97-4c47-8296-500c79d19b9a",
+      "id": "141a180d-67a7-424b-adde-618049062d53",
       "name": "Delete a tenant from the current team - default",
       "request": {
-        "urlPathTemplate": "/api/v1/tenants/{tenantId}",
+        "urlPathTemplate": "/api/v1/tenants/{tenant_id}",
         "method": "DELETE",
         "headers": {
           "Authorization": {
@@ -210,8 +210,8 @@
           }
         },
         "pathParameters": {
-          "tenantId": {
-            "equalTo": "tenantId"
+          "tenant_id": {
+            "equalTo": "538c9e21-e3d5-4ad6-b3d0-352c62369fb0"
           }
         }
       },
@@ -222,7 +222,7 @@
           "Content-Type": "application/json"
         }
       },
-      "uuid": "c5f20226-ee97-4c47-8296-500c79d19b9a",
+      "uuid": "141a180d-67a7-424b-adde-618049062d53",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -235,8 +235,8 @@
       }
     },
     {
-      "id": "0d85ce10-53e3-4b40-9052-9ea7f951f71d",
-      "name": "Retrieve environment list of a team - default",
+      "id": "a106d98a-c60e-4b91-a35c-a04dca4b1a13",
+      "name": "Retrieve the list of host environments where a team's tenants exist - default",
       "request": {
         "urlPathTemplate": "/api/v1/environments",
         "method": "GET",
@@ -253,7 +253,7 @@
           "Content-Type": "application/json"
         }
       },
-      "uuid": "0d85ce10-53e3-4b40-9052-9ea7f951f71d",
+      "uuid": "a106d98a-c60e-4b91-a35c-a04dca4b1a13",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -288,7 +288,7 @@
       },
       "response": {
         "status": 200,
-        "body": "{\n  \"environment\": \"prod-us-3\",\n  \"tenants\": [\n    {\n      \"tenant_id\": \"tenant_id\",\n      \"domain\": \"acme-development-tenant.us.auth0.com\",\n      \"roles\": [\n        {\n          \"role\": \"owner\",\n          \"client_ids\": [\n            \"App-A\",\n            \"App-B\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
+        "body": "{\n  \"environment\": \"prod-us-3\",\n  \"tenants\": [\n    {\n      \"tenant_id\": \"538c9e21-e3d5-4ad6-b3d0-352c62369fb0\",\n      \"domain\": \"acme-development-tenant.us.auth0.com\",\n      \"roles\": [\n        {\n          \"role\": \"owner\",\n          \"client_ids\": [\n            \"App-A\",\n            \"App-B\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
         "headers": {
           "Content-Type": "application/json"
         }
@@ -306,10 +306,10 @@
       }
     },
     {
-      "id": "faf4792c-1432-4841-8ce9-6c0fbb7049e1",
+      "id": "424fbf35-fa99-4b25-b70c-53d386a074cb",
       "name": "Retrieve a paginated list of members for a specific tenant. - default",
       "request": {
-        "urlPathTemplate": "/api/v1/tenants/{tenantId}/members",
+        "urlPathTemplate": "/api/v1/tenants/{tenant_id}/members",
         "method": "GET",
         "headers": {
           "Authorization": {
@@ -317,8 +317,8 @@
           }
         },
         "pathParameters": {
-          "tenantId": {
-            "equalTo": "tenantId"
+          "tenant_id": {
+            "equalTo": "538c9e21-e3d5-4ad6-b3d0-352c62369fb0"
           }
         },
         "queryParameters": {
@@ -337,7 +337,7 @@
           "Content-Type": "application/json"
         }
       },
-      "uuid": "faf4792c-1432-4841-8ce9-6c0fbb7049e1",
+      "uuid": "424fbf35-fa99-4b25-b70c-53d386a074cb",
       "persistent": true,
       "priority": 3,
       "metadata": {

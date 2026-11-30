@@ -10,11 +10,11 @@ import (
 // Invalid input based on schema.
 type BadRequestError struct {
 	*core.APIError
-	Body *BadRequestErrorBody
+	Body *ErrorResponse
 }
 
 func (b *BadRequestError) UnmarshalJSON(data []byte) error {
-	var body *BadRequestErrorBody
+	var body *ErrorResponse
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -34,11 +34,11 @@ func (b *BadRequestError) Unwrap() error {
 // Conflict. The message will vary depending on the cause.
 type ConflictError struct {
 	*core.APIError
-	Body *ConflictErrorBody
+	Body *ErrorResponse
 }
 
 func (c *ConflictError) UnmarshalJSON(data []byte) error {
-	var body *ConflictErrorBody
+	var body *ErrorResponse
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -58,11 +58,11 @@ func (c *ConflictError) Unwrap() error {
 // Forbidden. The message will vary depending on the cause.
 type ForbiddenError struct {
 	*core.APIError
-	Body *ForbiddenErrorBody
+	Body *ErrorResponse
 }
 
 func (f *ForbiddenError) UnmarshalJSON(data []byte) error {
-	var body *ForbiddenErrorBody
+	var body *ErrorResponse
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -82,11 +82,11 @@ func (f *ForbiddenError) Unwrap() error {
 // Internal Server Error. The server encountered an unexpected condition and could not fulfill the request.
 type InternalServerError struct {
 	*core.APIError
-	Body *InternalServerErrorBody
+	Body *ErrorResponse
 }
 
 func (i *InternalServerError) UnmarshalJSON(data []byte) error {
-	var body *InternalServerErrorBody
+	var body *ErrorResponse
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -106,11 +106,11 @@ func (i *InternalServerError) Unwrap() error {
 // Not Found. The message will vary depending on the cause.
 type NotFoundError struct {
 	*core.APIError
-	Body *NotFoundErrorBody
+	Body *ErrorResponse
 }
 
 func (n *NotFoundError) UnmarshalJSON(data []byte) error {
-	var body *NotFoundErrorBody
+	var body *ErrorResponse
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -127,14 +127,14 @@ func (n *NotFoundError) Unwrap() error {
 	return n.APIError
 }
 
-// Service Unavailable. The service is temporarily unable to handle the request.
+// Service Unavailable. The service is temporarily down for maintenance, unable to handle the request, or an environment required to fulfill the request is temporarily unavailable.
 type ServiceUnavailableError struct {
 	*core.APIError
-	Body *ServiceUnavailableErrorBody
+	Body *ErrorResponse
 }
 
 func (s *ServiceUnavailableError) UnmarshalJSON(data []byte) error {
-	var body *ServiceUnavailableErrorBody
+	var body *ErrorResponse
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -154,11 +154,11 @@ func (s *ServiceUnavailableError) Unwrap() error {
 // Too Many Requests. The message will vary depending on the cause. Rate limit metadata is returned in the X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset headers.
 type TooManyRequestsError struct {
 	*core.APIError
-	Body *TooManyRequestsErrorBody
+	Body *ErrorResponse
 }
 
 func (t *TooManyRequestsError) UnmarshalJSON(data []byte) error {
-	var body *TooManyRequestsErrorBody
+	var body *ErrorResponse
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -178,11 +178,11 @@ func (t *TooManyRequestsError) Unwrap() error {
 // Token has expired or signature is invalid.
 type UnauthorizedError struct {
 	*core.APIError
-	Body *UnauthorizedErrorBody
+	Body *ErrorResponse
 }
 
 func (u *UnauthorizedError) UnmarshalJSON(data []byte) error {
-	var body *UnauthorizedErrorBody
+	var body *ErrorResponse
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}

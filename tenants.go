@@ -87,8 +87,7 @@ var (
 )
 
 type CreateTenantsResponseContent struct {
-	// The unique identifier of the created tenant (UUID). This identifier is required for performing operations such as deleting the tenant. UUIDs ensure global uniqueness and are essential for managing tenant resources programmatically
-	TenantID         string               `json:"tenant_id" url:"tenant_id"`
+	TenantID         TenantID             `json:"tenant_id" url:"tenant_id"`
 	TenantName       TenantName           `json:"tenant_name" url:"tenant_name"`
 	Domain           TenantFqdn           `json:"domain" url:"domain"`
 	EnvironmentTag   *EnvironmentTypeEnum `json:"environment_tag,omitempty" url:"environment_tag,omitempty"`
@@ -104,7 +103,7 @@ type CreateTenantsResponseContent struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *CreateTenantsResponseContent) GetTenantID() string {
+func (c *CreateTenantsResponseContent) GetTenantID() TenantID {
 	if c == nil {
 		return ""
 	}
@@ -176,7 +175,7 @@ func (c *CreateTenantsResponseContent) require(field *big.Int) {
 
 // SetTenantID sets the TenantID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateTenantsResponseContent) SetTenantID(tenantID string) {
+func (c *CreateTenantsResponseContent) SetTenantID(tenantID TenantID) {
 	c.TenantID = tenantID
 	c.require(createTenantsResponseContentFieldTenantID)
 }
@@ -612,7 +611,7 @@ type ManagementClient struct {
 	ClientName string `json:"client_name" url:"client_name"`
 	// The id of the Machine to Machine client, which is used for secure, automated interactions with the tenant's APIs and services.
 	ClientID string `json:"client_id" url:"client_id"`
-	// The client secret the Machine to Machine client, which is used for secure, automated interactions with the tenant's APIs and services.
+	// The client secret of the Machine to Machine client, which is used for secure, automated interactions with the tenant's APIs and services. This value is only returned when the tenant is created and cannot be retrieved later, so store it securely.
 	ClientSecret *string `json:"client_secret,omitempty" url:"client_secret,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -1168,3 +1167,6 @@ func (t *TenantItem) String() string {
 
 // The tenant name uniquely identifies a tenant programmatically and within various dashboards, such as Auth0 Dashboard. It can only contain alphanumeric characters, lowercase letters and "-". However, it can't start nor end with "-". If not specified, a tenant name will be auto-generated.
 type TenantName = string
+
+// The tenant name uniquely identifies a tenant programmatically and within various dashboards, such as Auth0 Dashboard. It can only contain alphanumeric characters, lowercase letters and "-".
+type TenantNamePrefix = string

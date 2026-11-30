@@ -81,7 +81,7 @@ func TestGettersCreateTenantsRequestContent(t *testing.T) {
 func TestSettersCreateTenantsResponseContent(t *testing.T) {
 	t.Run("SetTenantID", func(t *testing.T) {
 		obj := &CreateTenantsResponseContent{}
-		var fernTestValueTenantID string
+		var fernTestValueTenantID TenantID
 		obj.SetTenantID(fernTestValueTenantID)
 		assert.Equal(t, fernTestValueTenantID, obj.TenantID)
 		assert.NotNil(t, obj.explicitFields)
@@ -150,7 +150,7 @@ func TestGettersCreateTenantsResponseContent(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreateTenantsResponseContent{}
-		var expected string
+		var expected TenantID
 		obj.TenantID = expected
 
 		// Act & Assert
@@ -358,7 +358,7 @@ func TestSettersMarkExplicitCreateTenantsResponseContent(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &CreateTenantsResponseContent{}
-		var fernTestValueTenantID string
+		var fernTestValueTenantID TenantID
 
 		// Act
 		obj.SetTenantID(fernTestValueTenantID)
