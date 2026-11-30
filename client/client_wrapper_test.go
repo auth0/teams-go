@@ -49,7 +49,7 @@ func TestSanitizeDomain(t *testing.T) {
 // must NOT carry an "/api" suffix (the generated endpoints prepend it), while the
 // audience MUST carry "/api".
 func TestDerivedURLs(t *testing.T) {
-	baseURL, tokenURL, audience := auth0.DeriveURLs("acme", core.NewRequestOptions(option.WithClientCredentials(context.Background(), "acme-auth.us.auth0.com", "id", "secret")))
+	baseURL, tokenURL, audience := auth0.DeriveURLs("acme", core.NewRequestOptions(testClientCredentials(context.Background(), "acme-auth.us.auth0.com", "id", "secret")))
 	assert.Equal(t, "https://acme.teams.auth0.com", baseURL)
 	assert.Equal(t, "https://acme-auth.us.auth0.com/oauth/token", tokenURL)
 	assert.Equal(t, "https://acme.teams.auth0.com/api", audience)
@@ -92,17 +92,28 @@ func TestEncodeAuth0ClientInfo(t *testing.T) {
 	assert.Equal(t, info.Env, roundTrip.Env)
 }
 
+// TODO(post-EA): the public M2M options are hidden for the early EA. These
+// helpers build the same core options so the client-credentials code stays
+// covered until the options are re-enabled.
+func testClientCredentials(ctx context.Context, tenantDomain, clientID, clientSecret string) *core.ClientCredentialsOption {
+	return &core.ClientCredentialsOption{Context: ctx, TenantDomain: tenantDomain, ClientID: clientID, ClientSecret: clientSecret}
+}
+
+func testClientCredentialsAndAudience(ctx context.Context, tenantDomain, clientID, clientSecret, audience string) *core.ClientCredentialsOption {
+	return &core.ClientCredentialsOption{Context: ctx, TenantDomain: tenantDomain, ClientID: clientID, ClientSecret: clientSecret, Audience: audience}
+}
+
 // --- Option Validation ---
 
 func TestNew_EmptyTeamSlug(t *testing.T) {
-	_, err := New("", option.WithStaticToken("tok"))
+	_, err := New("", option.WithToken("tok"))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "team slug must not be empty")
 }
 
 func TestNew_EmptyTenantDomain(t *testing.T) {
 	// Client credentials without a tenant domain must fail.
-	_, err := New("acme", option.WithClientCredentials(context.Background(), "", "id", "secret"))
+	_, err := New("acme", testClientCredentials(context.Background(), "", "id", "secret"))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "tenant domain must not be empty")
 }
@@ -111,7 +122,7 @@ func TestNew_EmptyTenantDomain(t *testing.T) {
 // tenant domain. A tenant domain without a "." almost certainly means the slug
 // was passed by mistake.
 func TestNew_TenantDomainNotADomain(t *testing.T) {
-	_, err := New("acme", option.WithClientCredentials(context.Background(), "acme", "id", "secret"))
+	_, err := New("acme", testClientCredentials(context.Background(), "acme", "id", "secret"))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "does not look like a domain")
 }
@@ -119,13 +130,13 @@ func TestNew_TenantDomainNotADomain(t *testing.T) {
 func TestNew_NoAuth(t *testing.T) {
 	_, err := New("acme")
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "must provide either client credentials")
+	assert.Contains(t, err.Error(), "must provide either a token source")
 }
 
 func TestNew_BothAuthModes(t *testing.T) {
 	_, err := New("acme",
-		option.WithClientCredentials(context.Background(), "mytenant.auth0.com", "id", "secret"),
-		option.WithStaticToken("tok"),
+		testClientCredentials(context.Background(), "mytenant.auth0.com", "id", "secret"),
+		option.WithToken("tok"),
 	)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "only one authentication mode")
@@ -133,7 +144,7 @@ func TestNew_BothAuthModes(t *testing.T) {
 
 func TestNew_ClientCredentials_MissingClientID(t *testing.T) {
 	_, err := New("acme",
-		option.WithClientCredentials(context.Background(), "mytenant.auth0.com", "", "secret"),
+		testClientCredentials(context.Background(), "mytenant.auth0.com", "", "secret"),
 	)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "client ID must not be empty")
@@ -141,14 +152,14 @@ func TestNew_ClientCredentials_MissingClientID(t *testing.T) {
 
 func TestNew_ClientCredentials_MissingClientSecret(t *testing.T) {
 	_, err := New("acme",
-		option.WithClientCredentials(context.Background(), "mytenant.auth0.com", "id", ""),
+		testClientCredentials(context.Background(), "mytenant.auth0.com", "id", ""),
 	)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "client secret must not be empty")
 }
 
 func TestNew_StaticToken(t *testing.T) {
-	c, err := New("acme", option.WithStaticToken("my-token"))
+	c, err := New("acme", option.WithToken("my-token"))
 	require.NoError(t, err)
 	assert.NotNil(t, c)
 	assert.NotNil(t, c.Tenants)
@@ -172,7 +183,7 @@ func TestTransportHeaders_StaticToken(t *testing.T) {
 	defer server.Close()
 
 	c, err := New("acme",
-		option.WithStaticToken("my-token"),
+		option.WithToken("my-token"),
 		option.WithBaseURL(server.URL),
 		option.WithHTTPClient(&http.Client{}),
 	)
@@ -216,7 +227,7 @@ func TestTransportHeaders_NoAuth0ClientInfo(t *testing.T) {
 	defer server.Close()
 
 	c, err := New("acme",
-		option.WithStaticToken("my-token"),
+		option.WithToken("my-token"),
 		option.WithBaseURL(server.URL),
 		option.WithNoAuth0ClientInfo(),
 	)
@@ -242,7 +253,7 @@ func TestTransportHeaders_CustomEnvEntry(t *testing.T) {
 	defer server.Close()
 
 	c, err := New("acme",
-		option.WithStaticToken("my-token"),
+		option.WithToken("my-token"),
 		option.WithBaseURL(server.URL),
 		option.WithAuth0ClientEnvEntry("myapp", "2.0.0"),
 	)
@@ -292,7 +303,7 @@ func TestNew_ClientCredentials_M2MFlow(t *testing.T) {
 	ctx := context.WithValue(context.Background(), oauth2.HTTPClient, tokenServer.Client())
 
 	c, err := New("acme",
-		option.WithClientCredentialsAndAudience(ctx, tokenHost, "test-client-id", "test-client-secret", "https://test-audience/"),
+		testClientCredentialsAndAudience(ctx, tokenHost, "test-client-id", "test-client-secret", "https://test-audience/"),
 		option.WithBaseURL(apiServer.URL),
 	)
 	require.NoError(t, err)
@@ -335,7 +346,7 @@ func TestNew_ClientCredentials_DefaultAudience(t *testing.T) {
 
 	// No audience override → uses default derived from the team slug.
 	c, err := New("acme",
-		option.WithClientCredentials(ctx, tokenHost, "id", "secret"),
+		testClientCredentials(ctx, tokenHost, "id", "secret"),
 		option.WithBaseURL(apiServer.URL),
 	)
 	require.NoError(t, err)
@@ -350,7 +361,7 @@ func TestNew_ClientCredentials_DefaultAudience(t *testing.T) {
 
 func TestNew_CustomBaseURL(t *testing.T) {
 	c, err := New("acme",
-		option.WithStaticToken("tok"),
+		option.WithToken("tok"),
 		option.WithBaseURL("https://custom.example.com/api"),
 	)
 	require.NoError(t, err)
@@ -361,7 +372,7 @@ func TestNew_CustomBaseURL(t *testing.T) {
 // generated endpoints prepend it).
 func TestNew_DefaultBaseURL(t *testing.T) {
 	c, err := New("acme",
-		option.WithStaticToken("tok"),
+		option.WithToken("tok"),
 	)
 	require.NoError(t, err)
 	assert.Equal(t, "https://acme.teams.auth0.com", c.baseURL)
@@ -389,7 +400,7 @@ func TestNew_CustomAudience(t *testing.T) {
 	ctx := context.WithValue(context.Background(), oauth2.HTTPClient, tokenServer.Client())
 
 	c, err := New("acme",
-		option.WithClientCredentialsAndAudience(ctx, tokenHost, "id", "secret", "https://custom-api.example.com/"),
+		testClientCredentialsAndAudience(ctx, tokenHost, "id", "secret", "https://custom-api.example.com/"),
 		option.WithBaseURL(apiServer.URL),
 	)
 	require.NoError(t, err)
@@ -404,7 +415,7 @@ func TestNew_CustomAudience(t *testing.T) {
 
 func TestNew_WithMaxAttempts(t *testing.T) {
 	c, err := New("acme",
-		option.WithStaticToken("tok"),
+		option.WithToken("tok"),
 		option.WithMaxAttempts(5),
 	)
 	require.NoError(t, err)
@@ -425,7 +436,7 @@ func TestNew_DomainVariants(t *testing.T) {
 	}
 	for _, domain := range variants {
 		t.Run(domain, func(t *testing.T) {
-			c, err := New("acme", option.WithClientCredentials(context.Background(), domain, "id", "secret"))
+			c, err := New("acme", testClientCredentials(context.Background(), domain, "id", "secret"))
 			require.NoError(t, err)
 			assert.Equal(t, "https://acme.teams.auth0.com", c.baseURL)
 		})
@@ -449,7 +460,7 @@ func TestNew_WithDebug(t *testing.T) {
 	defer log.SetFlags(log.LstdFlags)
 
 	c, err := New("acme",
-		option.WithStaticToken("my-secret-token"),
+		option.WithToken("my-secret-token"),
 		option.WithBaseURL(server.URL),
 		option.WithDebug(true),
 	)
@@ -492,7 +503,7 @@ func TestNew_WithDebugDisabled(t *testing.T) {
 	defer log.SetFlags(log.LstdFlags)
 
 	c, err := New("acme",
-		option.WithStaticToken("my-token"),
+		option.WithToken("my-token"),
 		option.WithBaseURL(server.URL),
 		option.WithDebug(false),
 	)
@@ -528,7 +539,7 @@ func TestE2E_SingleAPIPrefix(t *testing.T) {
 	defer server.Close()
 
 	c, err := New("acme",
-		option.WithStaticToken("my-secret-token"),
+		option.WithToken("my-secret-token"),
 		option.WithBaseURL(server.URL),
 	)
 	require.NoError(t, err)
@@ -537,7 +548,7 @@ func TestE2E_SingleAPIPrefix(t *testing.T) {
 	_, _ = c.Tenants.List(context.Background(), &teams.ListTenantsRequestParameters{})
 
 	// The endpoint must resolve to a single "/api" prefix.
-	assert.Equal(t, "/api/tenants", capturedPath)
+	assert.Equal(t, "/api/v1/tenants", capturedPath)
 	assert.NotContains(t, capturedPath, "/api/api")
 
 	// Transport-layer headers (set by RoundTripper chain).

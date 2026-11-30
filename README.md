@@ -59,12 +59,7 @@ import (
 func do() {
     c, err := client.New(
         "acme", // team slug
-        option.WithClientCredentials(
-            context.TODO(),
-            "acme-auth.us.auth0.com", // Auth0 tenant domain
-            "<client-id>",
-            "<client-secret>",
-        ),
+        option.WithToken("<token>"),
     )
     if err != nil {
         return
@@ -96,27 +91,7 @@ func do() {
 
 ## Authentication
 
-The client supports several mutually exclusive authentication modes. The team slug is the only positional argument.
-
-### Client Credentials (M2M)
-
-Tokens are fetched and refreshed automatically. The Auth0 tenant domain is passed right after the context.
-
-```go
-c, err := client.New(
-    "acme",
-    option.WithClientCredentials(ctx, "acme-auth.us.auth0.com", "<client-id>", "<client-secret>"),
-)
-```
-
-You can also specify an explicit token audience:
-
-```go
-c, err := client.New(
-    "acme",
-    option.WithClientCredentialsAndAudience(ctx, "acme-auth.us.auth0.com", "<client-id>", "<client-secret>", "https://acme.teams.auth0.com/api"),
-)
-```
+The client supports two mutually exclusive authentication modes. The team slug is the only positional argument.
 
 ### Custom Token Source
 
@@ -136,11 +111,11 @@ Use a static bearer token (no automatic refresh).
 ```go
 c, err := client.New(
     "acme",
-    option.WithStaticToken("<token>"),
+    option.WithToken("<token>"),
 )
 ```
 
-By default the base URL is derived as `https://{teamSlug}.teams.auth0.com` and the token audience as `https://{teamSlug}.teams.auth0.com/api`. The token endpoint is `https://{tenantDomain}/oauth/token`. See [examples.md](./examples.md) for telemetry and debug examples.
+By default the base URL is derived as `https://{teamSlug}.teams.auth0.com` and the token audience as `https://{teamSlug}.teams.auth0.com/api`. See [examples.md](./examples.md) for telemetry and debug examples.
 
 ## Base URL
 
@@ -149,7 +124,7 @@ You can override the derived base URL with the `option.WithBaseURL` option. You 
 ```go
 c, err := client.New(
     "acme",
-    option.WithStaticToken("<token>"),
+    option.WithToken("<token>"),
     option.WithBaseURL("https://acme.teams.auth0.com"),
 )
 ```
@@ -166,7 +141,7 @@ These request options can either be specified on the client so that they're appl
 // Specify default options applied on every request.
 c, err := client.New(
     "acme",
-    option.WithStaticToken("<token>"),
+    option.WithToken("<token>"),
     option.WithHTTPClient(
         &http.Client{
             Timeout: 5 * time.Second,
@@ -254,7 +229,7 @@ Use the `option.WithMaxAttempts` option to configure this behavior for the entir
 ```go
 c, err := client.New(
     "acme",
-    option.WithStaticToken("<token>"),
+    option.WithToken("<token>"),
     option.WithMaxAttempts(1),
 )
 

@@ -14,13 +14,11 @@ import (
 // The base URL is derived as https://{teamSlug}.teams.auth0.com (the generated
 // endpoints append /api themselves), while the token audience is derived as
 // https://{teamSlug}.teams.auth0.com/api. option.WithBaseURL overrides where
-// requests are sent without changing the derived audience; supply
-// option.WithClientCredentialsAndAudience to override the audience as well.
+// requests are sent without changing the derived audience.
 //
 // Authentication modes (mutually exclusive):
-//   - option.WithClientCredentials(ctx, tenantDomain, clientID, clientSecret) — M2M OAuth2
 //   - option.WithTokenSource(tokenSource) — custom oauth2.TokenSource
-//   - option.WithStaticToken(token) or option.WithToken(token) — static bearer token
+//   - option.WithToken(token) — static bearer token
 func New(teamSlug string, opts ...option.RequestOption) (*Teams, error) {
 	options := core.NewRequestOptions(opts...)
 

@@ -91,7 +91,7 @@ func ValidateOptions(teamSlug string, options *core.RequestOptions) error {
 	if hasClientCredentials || hasOrphanClientID {
 		tenantDomain := options.TenantDomain
 		if tenantDomain == "" {
-			return errors.New("auth0: tenant domain must not be empty when using client credentials (set it via option.WithClientCredentials)")
+			return errors.New("auth0: tenant domain must not be empty when using client credentials")
 		}
 		// A tenant domain without a "." is almost certainly not a domain. This
 		// catches the common misuse of passing the team slug as the tenant
@@ -117,7 +117,7 @@ func ValidateOptions(teamSlug string, options *core.RequestOptions) error {
 		return errors.New("auth0: only one authentication mode may be used (client credentials, token source, or static token)")
 	}
 	if count == 0 {
-		return errors.New("auth0: must provide either client credentials (WithClientCredentials), a token source (WithTokenSource), or a static token (WithStaticToken/WithToken)")
+		return errors.New("auth0: must provide either a token source (WithTokenSource) or a static token (WithToken)")
 	}
 	if hasClientCredentials || hasOrphanClientID {
 		if options.ClientID == "" {
