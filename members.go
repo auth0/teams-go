@@ -33,7 +33,7 @@ type GetMembersResponseContent struct {
 	// Email of the team member.
 	Email string `json:"email" url:"email"`
 	// The team-level role.
-	Role TeamMemberRoleEnum `json:"role" url:"role"`
+	Role TeamMemberRoleResponseEnum `json:"role" url:"role"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -84,7 +84,7 @@ func (g *GetMembersResponseContent) GetEmail() string {
 	return g.Email
 }
 
-func (g *GetMembersResponseContent) GetRole() TeamMemberRoleEnum {
+func (g *GetMembersResponseContent) GetRole() TeamMemberRoleResponseEnum {
 	if g == nil {
 		return ""
 	}
@@ -99,10 +99,12 @@ func (g *GetMembersResponseContent) GetExtraProperties() map[string]interface{} 
 }
 
 func (g *GetMembersResponseContent) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetMemberID sets the MemberID field and marks it as non-optional;
@@ -149,7 +151,7 @@ func (g *GetMembersResponseContent) SetEmail(email string) {
 
 // SetRole sets the Role field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (g *GetMembersResponseContent) SetRole(role TeamMemberRoleEnum) {
+func (g *GetMembersResponseContent) SetRole(role TeamMemberRoleResponseEnum) {
 	g.Role = role
 	g.require(getMembersResponseContentFieldRole)
 }
@@ -234,10 +236,12 @@ func (l *ListMembersResponseContent) GetExtraProperties() map[string]interface{}
 }
 
 func (l *ListMembersResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetMembers sets the Members field and marks it as non-optional;
@@ -318,8 +322,8 @@ type TeamMember struct {
 	// The nickname of the team member. Returns empty string if not set.
 	Nickname string `json:"nickname" url:"nickname"`
 	// The email of the team member.
-	Email string             `json:"email" url:"email"`
-	Role  TeamMemberRoleEnum `json:"role" url:"role"`
+	Email string                     `json:"email" url:"email"`
+	Role  TeamMemberRoleResponseEnum `json:"role" url:"role"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -370,7 +374,7 @@ func (t *TeamMember) GetEmail() string {
 	return t.Email
 }
 
-func (t *TeamMember) GetRole() TeamMemberRoleEnum {
+func (t *TeamMember) GetRole() TeamMemberRoleResponseEnum {
 	if t == nil {
 		return ""
 	}
@@ -385,10 +389,12 @@ func (t *TeamMember) GetExtraProperties() map[string]interface{} {
 }
 
 func (t *TeamMember) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
 	}
-	t.explicitFields.Or(t.explicitFields, field)
+	next.Or(next, field)
+	t.explicitFields = next
 }
 
 // SetMemberID sets the MemberID field and marks it as non-optional;
@@ -435,7 +441,7 @@ func (t *TeamMember) SetEmail(email string) {
 
 // SetRole sets the Role field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TeamMember) SetRole(role TeamMemberRoleEnum) {
+func (t *TeamMember) SetRole(role TeamMemberRoleResponseEnum) {
 	t.Role = role
 	t.require(teamMemberFieldRole)
 }
@@ -482,31 +488,34 @@ func (t *TeamMember) String() string {
 	return fmt.Sprintf("%#v", t)
 }
 
-// The role of the team member
-type TeamMemberRoleEnum string
+// The role of the team member. `no_role` means the member has no team-level role.
+type TeamMemberRoleResponseEnum string
 
 const (
-	TeamMemberRoleEnumTeamsOwner         TeamMemberRoleEnum = "teams_owner"
-	TeamMemberRoleEnumTeamsContributor   TeamMemberRoleEnum = "teams_contributor"
-	TeamMemberRoleEnumTeamsReportViewer  TeamMemberRoleEnum = "teams_report_viewer"
-	TeamMemberRoleEnumTeamsTenantManager TeamMemberRoleEnum = "teams_tenant_manager"
+	TeamMemberRoleResponseEnumTeamsOwner         TeamMemberRoleResponseEnum = "teams_owner"
+	TeamMemberRoleResponseEnumTeamsContributor   TeamMemberRoleResponseEnum = "teams_contributor"
+	TeamMemberRoleResponseEnumTeamsReportViewer  TeamMemberRoleResponseEnum = "teams_report_viewer"
+	TeamMemberRoleResponseEnumTeamsTenantManager TeamMemberRoleResponseEnum = "teams_tenant_manager"
+	TeamMemberRoleResponseEnumNoRole             TeamMemberRoleResponseEnum = "no_role"
 )
 
-func NewTeamMemberRoleEnumFromString(s string) (TeamMemberRoleEnum, error) {
+func NewTeamMemberRoleResponseEnumFromString(s string) (TeamMemberRoleResponseEnum, error) {
 	switch s {
 	case "teams_owner":
-		return TeamMemberRoleEnumTeamsOwner, nil
+		return TeamMemberRoleResponseEnumTeamsOwner, nil
 	case "teams_contributor":
-		return TeamMemberRoleEnumTeamsContributor, nil
+		return TeamMemberRoleResponseEnumTeamsContributor, nil
 	case "teams_report_viewer":
-		return TeamMemberRoleEnumTeamsReportViewer, nil
+		return TeamMemberRoleResponseEnumTeamsReportViewer, nil
 	case "teams_tenant_manager":
-		return TeamMemberRoleEnumTeamsTenantManager, nil
+		return TeamMemberRoleResponseEnumTeamsTenantManager, nil
+	case "no_role":
+		return TeamMemberRoleResponseEnumNoRole, nil
 	}
-	var t TeamMemberRoleEnum
+	var t TeamMemberRoleResponseEnum
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
 }
 
-func (t TeamMemberRoleEnum) Ptr() *TeamMemberRoleEnum {
+func (t TeamMemberRoleResponseEnum) Ptr() *TeamMemberRoleResponseEnum {
 	return &t
 }

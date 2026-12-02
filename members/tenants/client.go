@@ -35,6 +35,14 @@ func NewClient(options *core.RequestOptions) *Client {
 }
 
 // This endpoint retrieves a list of all tenants within a specific environment that the team member has access to. The host environment identifier required for this request can be obtained using the /api/v1/environments endpoint.
+//
+// Example:
+//
+//	_, err := client.Members.Tenants.List(
+//	    context.TODO(),
+//	    "member_id",
+//	    "environment",
+//	)
 func (c *Client) List(
 	ctx context.Context,
 	// Unique ID of the team member.

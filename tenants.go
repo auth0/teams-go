@@ -35,6 +35,38 @@ func (c *CreateTenantsRequestContent) GetPrivateCloudPayload() *PrivateCloudPayl
 }
 
 func (c *CreateTenantsRequestContent) UnmarshalJSON(data []byte) error {
+	if internal.MatchesObjectKeys(data, []string{"tenant_name", "admin_email", "locality", "environment_tag"}, []string{"admin_email", "locality"}) {
+		valuePublicCloudPayload := new(PublicCloudPayload)
+		if err := json.Unmarshal(data, &valuePublicCloudPayload); err == nil {
+			c.typ = "PublicCloudPayload"
+			c.PublicCloudPayload = valuePublicCloudPayload
+			return nil
+		}
+	}
+	if internal.MatchesObjectKeys(data, []string{"tenant_name", "admin_email", "environment"}, []string{"admin_email", "environment"}) {
+		valuePrivateCloudPayload := new(PrivateCloudPayload)
+		if err := json.Unmarshal(data, &valuePrivateCloudPayload); err == nil {
+			c.typ = "PrivateCloudPayload"
+			c.PrivateCloudPayload = valuePrivateCloudPayload
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"admin_email", "locality"}) {
+		valuePublicCloudPayload := new(PublicCloudPayload)
+		if err := json.Unmarshal(data, &valuePublicCloudPayload); err == nil {
+			c.typ = "PublicCloudPayload"
+			c.PublicCloudPayload = valuePublicCloudPayload
+			return nil
+		}
+	}
+	if internal.HasObjectKeys(data, []string{"admin_email", "environment"}) {
+		valuePrivateCloudPayload := new(PrivateCloudPayload)
+		if err := json.Unmarshal(data, &valuePrivateCloudPayload); err == nil {
+			c.typ = "PrivateCloudPayload"
+			c.PrivateCloudPayload = valuePrivateCloudPayload
+			return nil
+		}
+	}
 	valuePublicCloudPayload := new(PublicCloudPayload)
 	if err := json.Unmarshal(data, &valuePublicCloudPayload); err == nil {
 		c.typ = "PublicCloudPayload"
@@ -167,10 +199,12 @@ func (c *CreateTenantsResponseContent) GetExtraProperties() map[string]interface
 }
 
 func (c *CreateTenantsResponseContent) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	c.explicitFields = next
 }
 
 // SetTenantID sets the TenantID field and marks it as non-optional;
@@ -394,10 +428,12 @@ func (g *GetTenantsResponseContent) GetExtraProperties() map[string]interface{} 
 }
 
 func (g *GetTenantsResponseContent) require(field *big.Int) {
-	if g.explicitFields == nil {
-		g.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
 	}
-	g.explicitFields.Or(g.explicitFields, field)
+	next.Or(next, field)
+	g.explicitFields = next
 }
 
 // SetTenantID sets the TenantID field and marks it as non-optional;
@@ -537,10 +573,12 @@ func (l *ListTenantsResponseContent) GetExtraProperties() map[string]interface{}
 }
 
 func (l *ListTenantsResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetTenants sets the Tenants field and marks it as non-optional;
@@ -599,13 +637,13 @@ func (l *ListTenantsResponseContent) String() string {
 	return fmt.Sprintf("%#v", l)
 }
 
-// The Auth0 Management Client credentials required to authenticate and interact with the newly created tenant. These credentials allow authorized access to manage the tenant's configuration, resources, and API interactions.
 var (
 	managementClientFieldClientName   = big.NewInt(1 << 0)
 	managementClientFieldClientID     = big.NewInt(1 << 1)
 	managementClientFieldClientSecret = big.NewInt(1 << 2)
 )
 
+// The Auth0 Management Client credentials required to authenticate and interact with the newly created tenant. These credentials allow authorized access to manage the tenant's configuration, resources, and API interactions.
 type ManagementClient struct {
 	// The name of the Machine to Machine client, which is used for secure, automated interactions with the tenant's APIs and services.
 	ClientName string `json:"client_name" url:"client_name"`
@@ -650,10 +688,12 @@ func (m *ManagementClient) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *ManagementClient) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetClientName sets the ClientName field and marks it as non-optional;
@@ -769,10 +809,12 @@ func (p *PrivateCloudPayload) GetExtraProperties() map[string]interface{} {
 }
 
 func (p *PrivateCloudPayload) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetTenantName sets the TenantName field and marks it as non-optional;
@@ -894,10 +936,12 @@ func (p *PublicCloudPayload) GetExtraProperties() map[string]interface{} {
 }
 
 func (p *PublicCloudPayload) require(field *big.Int) {
-	if p.explicitFields == nil {
-		p.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
 	}
-	p.explicitFields.Or(p.explicitFields, field)
+	next.Or(next, field)
+	p.explicitFields = next
 }
 
 // SetTenantName sets the TenantName field and marks it as non-optional;
@@ -976,7 +1020,6 @@ type PublicCloudRegion = string
 // Locality in which the tenant was created
 type Region = string
 
-// A tenant associated with your team
 var (
 	tenantItemFieldTenantID       = big.NewInt(1 << 0)
 	tenantItemFieldTenantName     = big.NewInt(1 << 1)
@@ -987,6 +1030,7 @@ var (
 	tenantItemFieldCreatedAt      = big.NewInt(1 << 6)
 )
 
+// A tenant associated with your team
 type TenantItem struct {
 	TenantID       TenantID             `json:"tenant_id" url:"tenant_id"`
 	TenantName     TenantName           `json:"tenant_name" url:"tenant_name"`
@@ -1060,10 +1104,12 @@ func (t *TenantItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (t *TenantItem) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
 	}
-	t.explicitFields.Or(t.explicitFields, field)
+	next.Or(next, field)
+	t.explicitFields = next
 }
 
 // SetTenantID sets the TenantID field and marks it as non-optional;

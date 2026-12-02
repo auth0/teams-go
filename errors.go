@@ -31,6 +31,13 @@ func (b *BadRequestError) Unwrap() error {
 	return b.APIError
 }
 
+func (b *BadRequestError) GetBody() *ErrorResponse {
+	if b == nil {
+		return nil
+	}
+	return b.Body
+}
+
 // Conflict. The message will vary depending on the cause.
 type ConflictError struct {
 	*core.APIError
@@ -53,6 +60,13 @@ func (c *ConflictError) MarshalJSON() ([]byte, error) {
 
 func (c *ConflictError) Unwrap() error {
 	return c.APIError
+}
+
+func (c *ConflictError) GetBody() *ErrorResponse {
+	if c == nil {
+		return nil
+	}
+	return c.Body
 }
 
 // Forbidden. The message will vary depending on the cause.
@@ -79,6 +93,13 @@ func (f *ForbiddenError) Unwrap() error {
 	return f.APIError
 }
 
+func (f *ForbiddenError) GetBody() *ErrorResponse {
+	if f == nil {
+		return nil
+	}
+	return f.Body
+}
+
 // Internal Server Error. The server encountered an unexpected condition and could not fulfill the request.
 type InternalServerError struct {
 	*core.APIError
@@ -101,6 +122,13 @@ func (i *InternalServerError) MarshalJSON() ([]byte, error) {
 
 func (i *InternalServerError) Unwrap() error {
 	return i.APIError
+}
+
+func (i *InternalServerError) GetBody() *ErrorResponse {
+	if i == nil {
+		return nil
+	}
+	return i.Body
 }
 
 // Not Found. The message will vary depending on the cause.
@@ -127,6 +155,13 @@ func (n *NotFoundError) Unwrap() error {
 	return n.APIError
 }
 
+func (n *NotFoundError) GetBody() *ErrorResponse {
+	if n == nil {
+		return nil
+	}
+	return n.Body
+}
+
 // Service Unavailable. The service is temporarily down for maintenance, unable to handle the request, or an environment required to fulfill the request is temporarily unavailable.
 type ServiceUnavailableError struct {
 	*core.APIError
@@ -149,6 +184,13 @@ func (s *ServiceUnavailableError) MarshalJSON() ([]byte, error) {
 
 func (s *ServiceUnavailableError) Unwrap() error {
 	return s.APIError
+}
+
+func (s *ServiceUnavailableError) GetBody() *ErrorResponse {
+	if s == nil {
+		return nil
+	}
+	return s.Body
 }
 
 // Too Many Requests. The message will vary depending on the cause. Rate limit metadata is returned in the X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset headers.
@@ -175,6 +217,13 @@ func (t *TooManyRequestsError) Unwrap() error {
 	return t.APIError
 }
 
+func (t *TooManyRequestsError) GetBody() *ErrorResponse {
+	if t == nil {
+		return nil
+	}
+	return t.Body
+}
+
 // Token has expired or signature is invalid.
 type UnauthorizedError struct {
 	*core.APIError
@@ -197,4 +246,11 @@ func (u *UnauthorizedError) MarshalJSON() ([]byte, error) {
 
 func (u *UnauthorizedError) Unwrap() error {
 	return u.APIError
+}
+
+func (u *UnauthorizedError) GetBody() *ErrorResponse {
+	if u == nil {
+		return nil
+	}
+	return u.Body
 }

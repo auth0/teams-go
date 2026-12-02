@@ -39,10 +39,12 @@ func (l *ListEnvironmentsResponseContent) GetExtraProperties() map[string]interf
 }
 
 func (l *ListEnvironmentsResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetEnvironments sets the Environments field and marks it as non-optional;

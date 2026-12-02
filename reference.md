@@ -28,18 +28,17 @@ This endpoint retrieves a paginated list of all members under the current team. 
 
 ```go
 request := &teams.ListMembersRequestParameters{
-        Take: teams.Int(
-            1,
-        ),
-        From: teams.String(
-            "from",
-        ),
-    }
-client.Members.List(
-        context.TODO(),
-        request,
-    )
+    Take: teams.Int(
+        1,
+    ),
+    From: teams.String(
+        "from",
+    ),
 }
+_, err := client.Members.List(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -101,11 +100,10 @@ Returns the team member's identity and team-level role. Tenant access is retriev
 <dd>
 
 ```go
-client.Members.Get(
-        context.TODO(),
-        "member_id",
-    )
-}
+_, err := client.Members.Get(
+    context.TODO(),
+    "member_id",
+)
 ```
 </dd>
 </dl>
@@ -161,31 +159,30 @@ This endpoint retrieves a paginated list of tenants for a specified team. It sup
 
 ```go
 request := &teams.ListTenantsRequestParameters{
-        Take: teams.Int(
-            1,
-        ),
-        From: teams.String(
-            "from",
-        ),
-        Sort: teams.String(
-            "sort",
-        ),
-        Environment: teams.String(
-            "US-3",
-        ),
-        EnvironmentTag: teams.EnvironmentTypeEnumDevelopment.Ptr(),
-        Locality: teams.String(
-            "us",
-        ),
-        TenantName: teams.String(
-            "acme-development-tenant",
-        ),
-    }
-client.Tenants.List(
-        context.TODO(),
-        request,
-    )
+    Take: teams.Int(
+        1,
+    ),
+    From: teams.String(
+        "from",
+    ),
+    Sort: teams.String(
+        "sort",
+    ),
+    Environment: teams.String(
+        "US-3",
+    ),
+    EnvironmentTag: teams.EnvironmentTypeEnumDevelopment.Ptr(),
+    Locality: teams.String(
+        "us",
+    ),
+    TenantName: teams.String(
+        "acme-development-tenant",
+    ),
 }
+_, err := client.Tenants.List(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -288,16 +285,15 @@ This endpoint creates a new tenant under your team. Upon successful creation, th
 
 ```go
 request := &teams.CreateTenantsRequestContent{
-        PublicCloudPayload: &teams.PublicCloudPayload{
-            AdminEmail: "admin_email",
-            Locality: "us",
-        },
-    }
-client.Tenants.Create(
-        context.TODO(),
-        request,
-    )
+    PublicCloudPayload: &teams.PublicCloudPayload{
+        AdminEmail: "admin_email",
+        Locality: "us",
+    },
 }
+_, err := client.Tenants.Create(
+    context.TODO(),
+    request,
+)
 ```
 </dd>
 </dl>
@@ -351,11 +347,10 @@ This endpoint retrieves all metadata for a specific tenant, including the tenant
 <dd>
 
 ```go
-client.Tenants.Get(
-        context.TODO(),
-        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-    )
-}
+_, err := client.Tenants.Get(
+    context.TODO(),
+    "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+)
 ```
 </dd>
 </dl>
@@ -409,11 +404,10 @@ Delete a tenant from the current team. Tenants tagged as Production cannot be de
 <dd>
 
 ```go
-client.Tenants.Delete(
-        context.TODO(),
-        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-    )
-}
+err := client.Tenants.Delete(
+    context.TODO(),
+    "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+)
 ```
 </dd>
 </dl>
@@ -468,10 +462,9 @@ This endpoint retrieves a list of host environment identifiers (e.g. 'prod-us-3'
 <dd>
 
 ```go
-client.Environments.List(
-        context.TODO(),
-    )
-}
+_, err := client.Environments.List(
+    context.TODO(),
+)
 ```
 </dd>
 </dl>
@@ -511,12 +504,11 @@ This endpoint retrieves a list of all tenants within a specific environment that
 <dd>
 
 ```go
-client.Members.Tenants.List(
-        context.TODO(),
-        "member_id",
-        "environment",
-    )
-}
+_, err := client.Members.Tenants.List(
+    context.TODO(),
+    "member_id",
+    "environment",
+)
 ```
 </dd>
 </dl>
@@ -580,19 +572,18 @@ This endpoint retrieves a paginated list of all members for a specific tenant.
 
 ```go
 request := &teams.ListTenantsMembersRequestParameters{
-        Take: teams.Int(
-            1,
-        ),
-        From: teams.String(
-            "from",
-        ),
-    }
-client.Tenants.Members.List(
-        context.TODO(),
-        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-        request,
-    )
+    Take: teams.Int(
+        1,
+    ),
+    From: teams.String(
+        "from",
+    ),
 }
+_, err := client.Tenants.Members.List(
+    context.TODO(),
+    "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+    request,
+)
 ```
 </dd>
 </dl>

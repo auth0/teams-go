@@ -71,10 +71,12 @@ func (e *ErrorResponse) GetExtraProperties() map[string]interface{} {
 }
 
 func (e *ErrorResponse) require(field *big.Int) {
-	if e.explicitFields == nil {
-		e.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
 	}
-	e.explicitFields.Or(e.explicitFields, field)
+	next.Or(next, field)
+	e.explicitFields = next
 }
 
 // SetStatus sets the Status field and marks it as non-optional;
@@ -189,10 +191,12 @@ func (l *ListMembersTenantsResponseContent) GetExtraProperties() map[string]inte
 }
 
 func (l *ListMembersTenantsResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetEnvironment sets the Environment field and marks it as non-optional;
@@ -289,10 +293,12 @@ func (l *ListTenantsMembersResponseContent) GetExtraProperties() map[string]inte
 }
 
 func (l *ListTenantsMembersResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetMembers sets the Members field and marks it as non-optional;
@@ -399,10 +405,12 @@ func (m *MemberTenantItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *MemberTenantItem) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetTenantID sets the TenantID field and marks it as non-optional;
@@ -567,10 +575,12 @@ func (t *TenantMember) GetExtraProperties() map[string]interface{} {
 }
 
 func (t *TenantMember) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
 	}
-	t.explicitFields.Or(t.explicitFields, field)
+	next.Or(next, field)
+	t.explicitFields = next
 }
 
 // SetMemberID sets the MemberID field and marks it as non-optional;
@@ -751,10 +761,12 @@ func (t *TenantRoleAssignment) GetExtraProperties() map[string]interface{} {
 }
 
 func (t *TenantRoleAssignment) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
 	}
-	t.explicitFields.Or(t.explicitFields, field)
+	next.Or(next, field)
+	t.explicitFields = next
 }
 
 // SetRole sets the Role field and marks it as non-optional;

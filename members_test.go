@@ -60,7 +60,7 @@ func TestSettersGetMembersResponseContent(t *testing.T) {
 
 	t.Run("SetRole", func(t *testing.T) {
 		obj := &GetMembersResponseContent{}
-		var fernTestValueRole TeamMemberRoleEnum
+		var fernTestValueRole TeamMemberRoleResponseEnum
 		obj.SetRole(fernTestValueRole)
 		assert.Equal(t, fernTestValueRole, obj.Role)
 		assert.NotNil(t, obj.explicitFields)
@@ -211,7 +211,7 @@ func TestGettersGetMembersResponseContent(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &GetMembersResponseContent{}
-		var expected TeamMemberRoleEnum
+		var expected TeamMemberRoleResponseEnum
 		obj.Role = expected
 
 		// Act & Assert
@@ -423,7 +423,7 @@ func TestSettersMarkExplicitGetMembersResponseContent(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &GetMembersResponseContent{}
-		var fernTestValueRole TeamMemberRoleEnum
+		var fernTestValueRole TeamMemberRoleResponseEnum
 
 		// Act
 		obj.SetRole(fernTestValueRole)
@@ -657,7 +657,7 @@ func TestSettersTeamMember(t *testing.T) {
 
 	t.Run("SetRole", func(t *testing.T) {
 		obj := &TeamMember{}
-		var fernTestValueRole TeamMemberRoleEnum
+		var fernTestValueRole TeamMemberRoleResponseEnum
 		obj.SetRole(fernTestValueRole)
 		assert.Equal(t, fernTestValueRole, obj.Role)
 		assert.NotNil(t, obj.explicitFields)
@@ -808,7 +808,7 @@ func TestGettersTeamMember(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TeamMember{}
-		var expected TeamMemberRoleEnum
+		var expected TeamMemberRoleResponseEnum
 		obj.Role = expected
 
 		// Act & Assert
@@ -1020,7 +1020,7 @@ func TestSettersMarkExplicitTeamMember(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TeamMember{}
-		var fernTestValueRole TeamMemberRoleEnum
+		var fernTestValueRole TeamMemberRoleResponseEnum
 
 		// Act
 		obj.SetRole(fernTestValueRole)
@@ -1196,42 +1196,49 @@ func TestStringTeamMember(t *testing.T) {
 	})
 }
 
-func TestEnumTeamMemberRoleEnum(t *testing.T) {
+func TestEnumTeamMemberRoleResponseEnum(t *testing.T) {
 	t.Run("NewFromString_teams_owner", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewTeamMemberRoleEnumFromString("teams_owner")
+		val, err := NewTeamMemberRoleResponseEnumFromString("teams_owner")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, TeamMemberRoleEnum("teams_owner"), val, "enum value should match expected wire value")
+		assert.Equal(t, TeamMemberRoleResponseEnum("teams_owner"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_teams_contributor", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewTeamMemberRoleEnumFromString("teams_contributor")
+		val, err := NewTeamMemberRoleResponseEnumFromString("teams_contributor")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, TeamMemberRoleEnum("teams_contributor"), val, "enum value should match expected wire value")
+		assert.Equal(t, TeamMemberRoleResponseEnum("teams_contributor"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_teams_report_viewer", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewTeamMemberRoleEnumFromString("teams_report_viewer")
+		val, err := NewTeamMemberRoleResponseEnumFromString("teams_report_viewer")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, TeamMemberRoleEnum("teams_report_viewer"), val, "enum value should match expected wire value")
+		assert.Equal(t, TeamMemberRoleResponseEnum("teams_report_viewer"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_teams_tenant_manager", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewTeamMemberRoleEnumFromString("teams_tenant_manager")
+		val, err := NewTeamMemberRoleResponseEnumFromString("teams_tenant_manager")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, TeamMemberRoleEnum("teams_tenant_manager"), val, "enum value should match expected wire value")
+		assert.Equal(t, TeamMemberRoleResponseEnum("teams_tenant_manager"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_no_role", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewTeamMemberRoleResponseEnumFromString("no_role")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, TeamMemberRoleResponseEnum("no_role"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
-		_, err := NewTeamMemberRoleEnumFromString("invalid_value_that_does_not_exist")
+		_, err := NewTeamMemberRoleResponseEnumFromString("invalid_value_that_does_not_exist")
 		assert.Error(t, err)
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewTeamMemberRoleEnumFromString("teams_owner")
+		val, err := NewTeamMemberRoleResponseEnumFromString("teams_owner")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
