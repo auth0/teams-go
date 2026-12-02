@@ -10,6 +10,7 @@ import (
 	core "github.com/auth0/teams-go/core"
 	internal "github.com/auth0/teams-go/internal"
 	option "github.com/auth0/teams-go/option"
+	tenants "github.com/auth0/teams-go/tenants"
 )
 
 type Client struct {
@@ -36,6 +37,22 @@ func NewClient(options *core.RequestOptions) *Client {
 }
 
 // This endpoint retrieves a paginated list of all members for a specific tenant.
+//
+// Example:
+//
+//	request := &teams.ListTenantsMembersRequestParameters{
+//	    Take: teams.Int(
+//	        1,
+//	    ),
+//	    From: teams.String(
+//	        "from",
+//	    ),
+//	}
+//	_, err := client.Tenants.Members.List(
+//	    context.TODO(),
+//	    "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+//	    request,
+//	)
 func (c *Client) List(
 	ctx context.Context,
 	// The unique ID of the tenant.
@@ -50,7 +67,7 @@ func (c *Client) List(
 		"https://teamSlug.teams.auth0.com",
 	)
 	endpointURL := internal.EncodeURL(
-		baseURL+"/api/tenants/%v/members",
+		baseURL+"/api/v1/tenants/%v/members",
 		tenantID,
 	)
 	queryParams, err := internal.QueryValuesWithDefaults(
@@ -84,7 +101,7 @@ func (c *Client) List(
 			QueryParameters: options.QueryParameters,
 			Client:          options.HTTPClient,
 			Response:        pageRequest.Response,
-			ErrorDecoder:    internal.NewErrorDecoder(teams.ErrorCodes),
+			ErrorDecoder:    internal.NewErrorDecoder(tenants.ErrorCodes),
 		}
 	}
 	readPageResponse := func(response *teams.ListTenantsMembersResponseContent) *core.PageResponse[*string, *teams.TenantMember, *teams.ListTenantsMembersResponseContent] {
@@ -95,7 +112,7 @@ func (c *Client) List(
 			Results:  results,
 			Response: response,
 			Next:     next,
-			Done:     next == zeroValue,
+			Done:     next == zeroValue || *next == "",
 		}
 	}
 	pager := internal.NewCursorPager(

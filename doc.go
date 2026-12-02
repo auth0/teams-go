@@ -6,19 +6,17 @@
 // # Client Initialization
 //
 // Create a client using [client.New] with your team slug and one of the
-// supported authentication options. For the client-credentials flow, the
-// Auth0 tenant domain is passed to the option right after the context:
+// supported authentication options:
 //
 //	c, err := client.New(
 //	    "acme", // team slug
-//	    option.WithClientCredentials(ctx, "acme-auth.us.auth0.com", clientID, clientSecret),
+//	    option.WithToken(token),
 //	)
 //
-// Three authentication modes are supported (mutually exclusive):
+// Two authentication modes are supported (mutually exclusive):
 //
-//   - Client Credentials — [option.WithClientCredentials]
 //   - Custom Token Source — [option.WithTokenSource]
-//   - Static Token — [option.WithStaticToken]
+//   - Static Token — [option.WithToken]
 //
 // # Resource Hierarchy
 //

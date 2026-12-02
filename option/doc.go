@@ -7,9 +7,8 @@
 //
 // Exactly one authentication option must be provided when creating a client:
 //
-//   - [WithClientCredentials] / [WithClientCredentialsAndAudience] — OAuth2 client credentials (M2M)
 //   - [WithTokenSource] — custom [golang.org/x/oauth2.TokenSource]
-//   - [WithStaticToken] / WithToken — static bearer token
+//   - WithToken — static bearer token
 //
 // # HTTP Configuration
 //
@@ -31,8 +30,8 @@
 //
 // Options can be applied at the client level (affecting all requests). Some
 // options may also be passed to individual API methods for per-request
-// overrides. Authentication options based on client credentials or a
+// overrides. Authentication options based on a
 // [golang.org/x/oauth2.TokenSource] are only used when constructing a client
 // and are ignored when passed per-request; per-request authentication
-// overrides must use [WithToken] or [WithStaticToken].
+// overrides must use [WithToken].
 package option

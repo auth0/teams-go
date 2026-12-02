@@ -9,151 +9,23 @@ import (
 	big "math/big"
 )
 
-var (
-	badRequestErrorBodyFieldStatus  = big.NewInt(1 << 0)
-	badRequestErrorBodyFieldType    = big.NewInt(1 << 1)
-	badRequestErrorBodyFieldTitle   = big.NewInt(1 << 2)
-	badRequestErrorBodyFieldDetails = big.NewInt(1 << 3)
-)
-
-type BadRequestErrorBody struct {
-	Status  string  `json:"status" url:"status"`
-	Type    string  `json:"type" url:"type"`
-	Title   string  `json:"title" url:"title"`
-	Details *string `json:"details,omitempty" url:"details,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (b *BadRequestErrorBody) GetStatus() string {
-	if b == nil {
-		return ""
-	}
-	return b.Status
-}
-
-func (b *BadRequestErrorBody) GetType() string {
-	if b == nil {
-		return ""
-	}
-	return b.Type
-}
-
-func (b *BadRequestErrorBody) GetTitle() string {
-	if b == nil {
-		return ""
-	}
-	return b.Title
-}
-
-func (b *BadRequestErrorBody) GetDetails() string {
-	if b == nil || b.Details == nil {
-		return ""
-	}
-	return *b.Details
-}
-
-func (b *BadRequestErrorBody) GetExtraProperties() map[string]interface{} {
-	if b == nil {
-		return nil
-	}
-	return b.extraProperties
-}
-
-func (b *BadRequestErrorBody) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
-	}
-	b.explicitFields.Or(b.explicitFields, field)
-}
-
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BadRequestErrorBody) SetStatus(status string) {
-	b.Status = status
-	b.require(badRequestErrorBodyFieldStatus)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BadRequestErrorBody) SetType(type_ string) {
-	b.Type = type_
-	b.require(badRequestErrorBodyFieldType)
-}
-
-// SetTitle sets the Title field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BadRequestErrorBody) SetTitle(title string) {
-	b.Title = title
-	b.require(badRequestErrorBodyFieldTitle)
-}
-
-// SetDetails sets the Details field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BadRequestErrorBody) SetDetails(details *string) {
-	b.Details = details
-	b.require(badRequestErrorBodyFieldDetails)
-}
-
-func (b *BadRequestErrorBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler BadRequestErrorBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*b = BadRequestErrorBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *b)
-	if err != nil {
-		return err
-	}
-	b.extraProperties = extraProperties
-	b.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (b *BadRequestErrorBody) MarshalJSON() ([]byte, error) {
-	type embed BadRequestErrorBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*b),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (b *BadRequestErrorBody) String() string {
-	if b == nil {
-		return "<nil>"
-	}
-	if len(b.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(b); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", b)
-}
-
 type ClientID = string
 
 var (
-	conflictErrorBodyFieldStatus  = big.NewInt(1 << 0)
-	conflictErrorBodyFieldType    = big.NewInt(1 << 1)
-	conflictErrorBodyFieldTitle   = big.NewInt(1 << 2)
-	conflictErrorBodyFieldDetails = big.NewInt(1 << 3)
+	errorResponseFieldStatus  = big.NewInt(1 << 0)
+	errorResponseFieldType    = big.NewInt(1 << 1)
+	errorResponseFieldTitle   = big.NewInt(1 << 2)
+	errorResponseFieldDetails = big.NewInt(1 << 3)
 )
 
-type ConflictErrorBody struct {
-	Status  string  `json:"status" url:"status"`
-	Type    string  `json:"type" url:"type"`
-	Title   string  `json:"title" url:"title"`
+type ErrorResponse struct {
+	// The HTTP status code of the error.
+	Status int `json:"status" url:"status"`
+	// A machine-readable code identifying the error.
+	Type string `json:"type" url:"type"`
+	// A human-readable summary of the error.
+	Title string `json:"title" url:"title"`
+	// Additional information about the error, when available.
 	Details *string `json:"details,omitempty" url:"details,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -163,773 +35,122 @@ type ConflictErrorBody struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *ConflictErrorBody) GetStatus() string {
-	if c == nil {
-		return ""
+func (e *ErrorResponse) GetStatus() int {
+	if e == nil {
+		return 0
 	}
-	return c.Status
+	return e.Status
 }
 
-func (c *ConflictErrorBody) GetType() string {
-	if c == nil {
+func (e *ErrorResponse) GetType() string {
+	if e == nil {
 		return ""
 	}
-	return c.Type
+	return e.Type
 }
 
-func (c *ConflictErrorBody) GetTitle() string {
-	if c == nil {
+func (e *ErrorResponse) GetTitle() string {
+	if e == nil {
 		return ""
 	}
-	return c.Title
+	return e.Title
 }
 
-func (c *ConflictErrorBody) GetDetails() string {
-	if c == nil || c.Details == nil {
+func (e *ErrorResponse) GetDetails() string {
+	if e == nil || e.Details == nil {
 		return ""
 	}
-	return *c.Details
+	return *e.Details
 }
 
-func (c *ConflictErrorBody) GetExtraProperties() map[string]interface{} {
-	if c == nil {
+func (e *ErrorResponse) GetExtraProperties() map[string]interface{} {
+	if e == nil {
 		return nil
 	}
-	return c.extraProperties
+	return e.extraProperties
 }
 
-func (c *ConflictErrorBody) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
+func (e *ErrorResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
 	}
-	c.explicitFields.Or(c.explicitFields, field)
+	next.Or(next, field)
+	e.explicitFields = next
 }
 
 // SetStatus sets the Status field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ConflictErrorBody) SetStatus(status string) {
-	c.Status = status
-	c.require(conflictErrorBodyFieldStatus)
+func (e *ErrorResponse) SetStatus(status int) {
+	e.Status = status
+	e.require(errorResponseFieldStatus)
 }
 
 // SetType sets the Type field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ConflictErrorBody) SetType(type_ string) {
-	c.Type = type_
-	c.require(conflictErrorBodyFieldType)
+func (e *ErrorResponse) SetType(type_ string) {
+	e.Type = type_
+	e.require(errorResponseFieldType)
 }
 
 // SetTitle sets the Title field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ConflictErrorBody) SetTitle(title string) {
-	c.Title = title
-	c.require(conflictErrorBodyFieldTitle)
+func (e *ErrorResponse) SetTitle(title string) {
+	e.Title = title
+	e.require(errorResponseFieldTitle)
 }
 
 // SetDetails sets the Details field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ConflictErrorBody) SetDetails(details *string) {
-	c.Details = details
-	c.require(conflictErrorBodyFieldDetails)
+func (e *ErrorResponse) SetDetails(details *string) {
+	e.Details = details
+	e.require(errorResponseFieldDetails)
 }
 
-func (c *ConflictErrorBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler ConflictErrorBody
+func (e *ErrorResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ErrorResponse
 	var value unmarshaler
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	*c = ConflictErrorBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	*e = ErrorResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
 	if err != nil {
 		return err
 	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
 	return nil
 }
 
-func (c *ConflictErrorBody) MarshalJSON() ([]byte, error) {
-	type embed ConflictErrorBody
+func (e *ErrorResponse) MarshalJSON() ([]byte, error) {
+	type embed ErrorResponse
 	var marshaler = struct {
 		embed
 	}{
-		embed: embed(*c),
+		embed: embed(*e),
 	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
 	return json.Marshal(explicitMarshaler)
 }
 
-func (c *ConflictErrorBody) String() string {
-	if c == nil {
+func (e *ErrorResponse) String() string {
+	if e == nil {
 		return "<nil>"
 	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
 			return value
 		}
 	}
-	if value, err := internal.StringifyJSON(c); err == nil {
+	if value, err := internal.StringifyJSON(e); err == nil {
 		return value
 	}
-	return fmt.Sprintf("%#v", c)
-}
-
-var (
-	createMembersTenantsResponseContentFieldStatusCode = big.NewInt(1 << 0)
-	createMembersTenantsResponseContentFieldMessage    = big.NewInt(1 << 1)
-	createMembersTenantsResponseContentFieldSummary    = big.NewInt(1 << 2)
-	createMembersTenantsResponseContentFieldSuccess    = big.NewInt(1 << 3)
-	createMembersTenantsResponseContentFieldFailure    = big.NewInt(1 << 4)
-)
-
-type CreateMembersTenantsResponseContent struct {
-	// Status code for partial response
-	StatusCode int `json:"status_code" url:"status_code"`
-	// Describing the partial error scenario
-	Message string                     `json:"message" url:"message"`
-	Summary *MembersTenantsBulkSummary `json:"summary" url:"summary"`
-	// List of successful instances
-	Success []*MembersTenantsSuccessItem `json:"success" url:"success"`
-	// List of failed instances
-	Failure []*MembersTenantsFailureItem `json:"failure" url:"failure"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (c *CreateMembersTenantsResponseContent) GetStatusCode() int {
-	if c == nil {
-		return 0
-	}
-	return c.StatusCode
-}
-
-func (c *CreateMembersTenantsResponseContent) GetMessage() string {
-	if c == nil {
-		return ""
-	}
-	return c.Message
-}
-
-func (c *CreateMembersTenantsResponseContent) GetSummary() *MembersTenantsBulkSummary {
-	if c == nil {
-		return nil
-	}
-	return c.Summary
-}
-
-func (c *CreateMembersTenantsResponseContent) GetSuccess() []*MembersTenantsSuccessItem {
-	if c == nil {
-		return nil
-	}
-	return c.Success
-}
-
-func (c *CreateMembersTenantsResponseContent) GetFailure() []*MembersTenantsFailureItem {
-	if c == nil {
-		return nil
-	}
-	return c.Failure
-}
-
-func (c *CreateMembersTenantsResponseContent) GetExtraProperties() map[string]interface{} {
-	if c == nil {
-		return nil
-	}
-	return c.extraProperties
-}
-
-func (c *CreateMembersTenantsResponseContent) require(field *big.Int) {
-	if c.explicitFields == nil {
-		c.explicitFields = big.NewInt(0)
-	}
-	c.explicitFields.Or(c.explicitFields, field)
-}
-
-// SetStatusCode sets the StatusCode field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateMembersTenantsResponseContent) SetStatusCode(statusCode int) {
-	c.StatusCode = statusCode
-	c.require(createMembersTenantsResponseContentFieldStatusCode)
-}
-
-// SetMessage sets the Message field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateMembersTenantsResponseContent) SetMessage(message string) {
-	c.Message = message
-	c.require(createMembersTenantsResponseContentFieldMessage)
-}
-
-// SetSummary sets the Summary field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateMembersTenantsResponseContent) SetSummary(summary *MembersTenantsBulkSummary) {
-	c.Summary = summary
-	c.require(createMembersTenantsResponseContentFieldSummary)
-}
-
-// SetSuccess sets the Success field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateMembersTenantsResponseContent) SetSuccess(success []*MembersTenantsSuccessItem) {
-	c.Success = success
-	c.require(createMembersTenantsResponseContentFieldSuccess)
-}
-
-// SetFailure sets the Failure field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (c *CreateMembersTenantsResponseContent) SetFailure(failure []*MembersTenantsFailureItem) {
-	c.Failure = failure
-	c.require(createMembersTenantsResponseContentFieldFailure)
-}
-
-func (c *CreateMembersTenantsResponseContent) UnmarshalJSON(data []byte) error {
-	type unmarshaler CreateMembersTenantsResponseContent
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*c = CreateMembersTenantsResponseContent(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
-	if err != nil {
-		return err
-	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (c *CreateMembersTenantsResponseContent) MarshalJSON() ([]byte, error) {
-	type embed CreateMembersTenantsResponseContent
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*c),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (c *CreateMembersTenantsResponseContent) String() string {
-	if c == nil {
-		return "<nil>"
-	}
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(c); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", c)
-}
-
-var (
-	deleteMembersTenantsResponseContentFieldStatusCode = big.NewInt(1 << 0)
-	deleteMembersTenantsResponseContentFieldMessage    = big.NewInt(1 << 1)
-	deleteMembersTenantsResponseContentFieldSummary    = big.NewInt(1 << 2)
-	deleteMembersTenantsResponseContentFieldSuccess    = big.NewInt(1 << 3)
-	deleteMembersTenantsResponseContentFieldFailure    = big.NewInt(1 << 4)
-)
-
-type DeleteMembersTenantsResponseContent struct {
-	// Status code for partial response
-	StatusCode int `json:"status_code" url:"status_code"`
-	// Describing the partial error scenario
-	Message string                     `json:"message" url:"message"`
-	Summary *MembersTenantsBulkSummary `json:"summary" url:"summary"`
-	// List of all tenant ids that were removed
-	Success []*DeleteMembersTenantsSuccessItem `json:"success" url:"success"`
-	// List of failed instances
-	Failure []*MembersTenantsFailureItem `json:"failure" url:"failure"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (d *DeleteMembersTenantsResponseContent) GetStatusCode() int {
-	if d == nil {
-		return 0
-	}
-	return d.StatusCode
-}
-
-func (d *DeleteMembersTenantsResponseContent) GetMessage() string {
-	if d == nil {
-		return ""
-	}
-	return d.Message
-}
-
-func (d *DeleteMembersTenantsResponseContent) GetSummary() *MembersTenantsBulkSummary {
-	if d == nil {
-		return nil
-	}
-	return d.Summary
-}
-
-func (d *DeleteMembersTenantsResponseContent) GetSuccess() []*DeleteMembersTenantsSuccessItem {
-	if d == nil {
-		return nil
-	}
-	return d.Success
-}
-
-func (d *DeleteMembersTenantsResponseContent) GetFailure() []*MembersTenantsFailureItem {
-	if d == nil {
-		return nil
-	}
-	return d.Failure
-}
-
-func (d *DeleteMembersTenantsResponseContent) GetExtraProperties() map[string]interface{} {
-	if d == nil {
-		return nil
-	}
-	return d.extraProperties
-}
-
-func (d *DeleteMembersTenantsResponseContent) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
-	}
-	d.explicitFields.Or(d.explicitFields, field)
-}
-
-// SetStatusCode sets the StatusCode field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (d *DeleteMembersTenantsResponseContent) SetStatusCode(statusCode int) {
-	d.StatusCode = statusCode
-	d.require(deleteMembersTenantsResponseContentFieldStatusCode)
-}
-
-// SetMessage sets the Message field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (d *DeleteMembersTenantsResponseContent) SetMessage(message string) {
-	d.Message = message
-	d.require(deleteMembersTenantsResponseContentFieldMessage)
-}
-
-// SetSummary sets the Summary field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (d *DeleteMembersTenantsResponseContent) SetSummary(summary *MembersTenantsBulkSummary) {
-	d.Summary = summary
-	d.require(deleteMembersTenantsResponseContentFieldSummary)
-}
-
-// SetSuccess sets the Success field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (d *DeleteMembersTenantsResponseContent) SetSuccess(success []*DeleteMembersTenantsSuccessItem) {
-	d.Success = success
-	d.require(deleteMembersTenantsResponseContentFieldSuccess)
-}
-
-// SetFailure sets the Failure field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (d *DeleteMembersTenantsResponseContent) SetFailure(failure []*MembersTenantsFailureItem) {
-	d.Failure = failure
-	d.require(deleteMembersTenantsResponseContentFieldFailure)
-}
-
-func (d *DeleteMembersTenantsResponseContent) UnmarshalJSON(data []byte) error {
-	type unmarshaler DeleteMembersTenantsResponseContent
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*d = DeleteMembersTenantsResponseContent(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *d)
-	if err != nil {
-		return err
-	}
-	d.extraProperties = extraProperties
-	d.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (d *DeleteMembersTenantsResponseContent) MarshalJSON() ([]byte, error) {
-	type embed DeleteMembersTenantsResponseContent
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*d),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (d *DeleteMembersTenantsResponseContent) String() string {
-	if d == nil {
-		return "<nil>"
-	}
-	if len(d.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(d); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", d)
-}
-
-var (
-	deleteMembersTenantsSuccessItemFieldTenantIDs = big.NewInt(1 << 0)
-)
-
-type DeleteMembersTenantsSuccessItem struct {
-	// IDs of successfully deleted tenants
-	TenantIDs []TenantID `json:"tenant_ids" url:"tenant_ids"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (d *DeleteMembersTenantsSuccessItem) GetTenantIDs() []TenantID {
-	if d == nil {
-		return nil
-	}
-	return d.TenantIDs
-}
-
-func (d *DeleteMembersTenantsSuccessItem) GetExtraProperties() map[string]interface{} {
-	if d == nil {
-		return nil
-	}
-	return d.extraProperties
-}
-
-func (d *DeleteMembersTenantsSuccessItem) require(field *big.Int) {
-	if d.explicitFields == nil {
-		d.explicitFields = big.NewInt(0)
-	}
-	d.explicitFields.Or(d.explicitFields, field)
-}
-
-// SetTenantIDs sets the TenantIDs field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (d *DeleteMembersTenantsSuccessItem) SetTenantIDs(tenantIDs []TenantID) {
-	d.TenantIDs = tenantIDs
-	d.require(deleteMembersTenantsSuccessItemFieldTenantIDs)
-}
-
-func (d *DeleteMembersTenantsSuccessItem) UnmarshalJSON(data []byte) error {
-	type unmarshaler DeleteMembersTenantsSuccessItem
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*d = DeleteMembersTenantsSuccessItem(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *d)
-	if err != nil {
-		return err
-	}
-	d.extraProperties = extraProperties
-	d.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (d *DeleteMembersTenantsSuccessItem) MarshalJSON() ([]byte, error) {
-	type embed DeleteMembersTenantsSuccessItem
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*d),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (d *DeleteMembersTenantsSuccessItem) String() string {
-	if d == nil {
-		return "<nil>"
-	}
-	if len(d.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(d); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", d)
+	return fmt.Sprintf("%#v", e)
 }
 
 // The name of the cloud environment where the tenant was created
-type Environment = string
-
-var (
-	forbiddenErrorBodyFieldStatus  = big.NewInt(1 << 0)
-	forbiddenErrorBodyFieldType    = big.NewInt(1 << 1)
-	forbiddenErrorBodyFieldTitle   = big.NewInt(1 << 2)
-	forbiddenErrorBodyFieldDetails = big.NewInt(1 << 3)
-)
-
-type ForbiddenErrorBody struct {
-	Status  string  `json:"status" url:"status"`
-	Type    string  `json:"type" url:"type"`
-	Title   string  `json:"title" url:"title"`
-	Details *string `json:"details,omitempty" url:"details,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (f *ForbiddenErrorBody) GetStatus() string {
-	if f == nil {
-		return ""
-	}
-	return f.Status
-}
-
-func (f *ForbiddenErrorBody) GetType() string {
-	if f == nil {
-		return ""
-	}
-	return f.Type
-}
-
-func (f *ForbiddenErrorBody) GetTitle() string {
-	if f == nil {
-		return ""
-	}
-	return f.Title
-}
-
-func (f *ForbiddenErrorBody) GetDetails() string {
-	if f == nil || f.Details == nil {
-		return ""
-	}
-	return *f.Details
-}
-
-func (f *ForbiddenErrorBody) GetExtraProperties() map[string]interface{} {
-	if f == nil {
-		return nil
-	}
-	return f.extraProperties
-}
-
-func (f *ForbiddenErrorBody) require(field *big.Int) {
-	if f.explicitFields == nil {
-		f.explicitFields = big.NewInt(0)
-	}
-	f.explicitFields.Or(f.explicitFields, field)
-}
-
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (f *ForbiddenErrorBody) SetStatus(status string) {
-	f.Status = status
-	f.require(forbiddenErrorBodyFieldStatus)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (f *ForbiddenErrorBody) SetType(type_ string) {
-	f.Type = type_
-	f.require(forbiddenErrorBodyFieldType)
-}
-
-// SetTitle sets the Title field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (f *ForbiddenErrorBody) SetTitle(title string) {
-	f.Title = title
-	f.require(forbiddenErrorBodyFieldTitle)
-}
-
-// SetDetails sets the Details field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (f *ForbiddenErrorBody) SetDetails(details *string) {
-	f.Details = details
-	f.require(forbiddenErrorBodyFieldDetails)
-}
-
-func (f *ForbiddenErrorBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler ForbiddenErrorBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*f = ForbiddenErrorBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *f)
-	if err != nil {
-		return err
-	}
-	f.extraProperties = extraProperties
-	f.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (f *ForbiddenErrorBody) MarshalJSON() ([]byte, error) {
-	type embed ForbiddenErrorBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*f),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (f *ForbiddenErrorBody) String() string {
-	if f == nil {
-		return "<nil>"
-	}
-	if len(f.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(f); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", f)
-}
-
-var (
-	internalServerErrorBodyFieldStatus  = big.NewInt(1 << 0)
-	internalServerErrorBodyFieldType    = big.NewInt(1 << 1)
-	internalServerErrorBodyFieldTitle   = big.NewInt(1 << 2)
-	internalServerErrorBodyFieldDetails = big.NewInt(1 << 3)
-)
-
-type InternalServerErrorBody struct {
-	Status  string  `json:"status" url:"status"`
-	Type    string  `json:"type" url:"type"`
-	Title   string  `json:"title" url:"title"`
-	Details *string `json:"details,omitempty" url:"details,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (i *InternalServerErrorBody) GetStatus() string {
-	if i == nil {
-		return ""
-	}
-	return i.Status
-}
-
-func (i *InternalServerErrorBody) GetType() string {
-	if i == nil {
-		return ""
-	}
-	return i.Type
-}
-
-func (i *InternalServerErrorBody) GetTitle() string {
-	if i == nil {
-		return ""
-	}
-	return i.Title
-}
-
-func (i *InternalServerErrorBody) GetDetails() string {
-	if i == nil || i.Details == nil {
-		return ""
-	}
-	return *i.Details
-}
-
-func (i *InternalServerErrorBody) GetExtraProperties() map[string]interface{} {
-	if i == nil {
-		return nil
-	}
-	return i.extraProperties
-}
-
-func (i *InternalServerErrorBody) require(field *big.Int) {
-	if i.explicitFields == nil {
-		i.explicitFields = big.NewInt(0)
-	}
-	i.explicitFields.Or(i.explicitFields, field)
-}
-
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (i *InternalServerErrorBody) SetStatus(status string) {
-	i.Status = status
-	i.require(internalServerErrorBodyFieldStatus)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (i *InternalServerErrorBody) SetType(type_ string) {
-	i.Type = type_
-	i.require(internalServerErrorBodyFieldType)
-}
-
-// SetTitle sets the Title field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (i *InternalServerErrorBody) SetTitle(title string) {
-	i.Title = title
-	i.require(internalServerErrorBodyFieldTitle)
-}
-
-// SetDetails sets the Details field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (i *InternalServerErrorBody) SetDetails(details *string) {
-	i.Details = details
-	i.require(internalServerErrorBodyFieldDetails)
-}
-
-func (i *InternalServerErrorBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler InternalServerErrorBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*i = InternalServerErrorBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *i)
-	if err != nil {
-		return err
-	}
-	i.extraProperties = extraProperties
-	i.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (i *InternalServerErrorBody) MarshalJSON() ([]byte, error) {
-	type embed InternalServerErrorBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*i),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (i *InternalServerErrorBody) String() string {
-	if i == nil {
-		return "<nil>"
-	}
-	if len(i.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(i); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", i)
-}
+type HostEnvironment = string
 
 var (
 	listMembersTenantsResponseContentFieldEnvironment = big.NewInt(1 << 0)
@@ -937,8 +158,7 @@ var (
 )
 
 type ListMembersTenantsResponseContent struct {
-	// The queried environment.
-	Environment string `json:"environment" url:"environment"`
+	Environment HostEnvironment `json:"environment" url:"environment"`
 	// Member tenant access list
 	Tenants []*MemberTenantItem `json:"tenants" url:"tenants"`
 
@@ -949,7 +169,7 @@ type ListMembersTenantsResponseContent struct {
 	rawJSON         json.RawMessage
 }
 
-func (l *ListMembersTenantsResponseContent) GetEnvironment() string {
+func (l *ListMembersTenantsResponseContent) GetEnvironment() HostEnvironment {
 	if l == nil {
 		return ""
 	}
@@ -971,15 +191,17 @@ func (l *ListMembersTenantsResponseContent) GetExtraProperties() map[string]inte
 }
 
 func (l *ListMembersTenantsResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetEnvironment sets the Environment field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (l *ListMembersTenantsResponseContent) SetEnvironment(environment string) {
+func (l *ListMembersTenantsResponseContent) SetEnvironment(environment HostEnvironment) {
 	l.Environment = environment
 	l.require(listMembersTenantsResponseContentFieldEnvironment)
 }
@@ -1071,10 +293,12 @@ func (l *ListTenantsMembersResponseContent) GetExtraProperties() map[string]inte
 }
 
 func (l *ListTenantsMembersResponseContent) require(field *big.Int) {
-	if l.explicitFields == nil {
-		l.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
 	}
-	l.explicitFields.Or(l.explicitFields, field)
+	next.Or(next, field)
+	l.explicitFields = next
 }
 
 // SetMembers sets the Members field and marks it as non-optional;
@@ -1181,10 +405,12 @@ func (m *MemberTenantItem) GetExtraProperties() map[string]interface{} {
 }
 
 func (m *MemberTenantItem) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
 	}
-	m.explicitFields.Or(m.explicitFields, field)
+	next.Or(next, field)
+	m.explicitFields = next
 }
 
 // SetTenantID sets the TenantID field and marks it as non-optional;
@@ -1250,522 +476,17 @@ func (m *MemberTenantItem) String() string {
 	return fmt.Sprintf("%#v", m)
 }
 
-// Summary of the bulk tenant operation
-var (
-	membersTenantsBulkSummaryFieldTotalCount   = big.NewInt(1 << 0)
-	membersTenantsBulkSummaryFieldSuccessCount = big.NewInt(1 << 1)
-	membersTenantsBulkSummaryFieldFailureCount = big.NewInt(1 << 2)
-)
-
-type MembersTenantsBulkSummary struct {
-	// Total number of tenants submitted
-	TotalCount int `json:"total_count" url:"total_count"`
-	// Number of tenants successfully processed
-	SuccessCount int `json:"success_count" url:"success_count"`
-	// Number of tenants that could not be processed
-	FailureCount int `json:"failure_count" url:"failure_count"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (m *MembersTenantsBulkSummary) GetTotalCount() int {
-	if m == nil {
-		return 0
-	}
-	return m.TotalCount
-}
-
-func (m *MembersTenantsBulkSummary) GetSuccessCount() int {
-	if m == nil {
-		return 0
-	}
-	return m.SuccessCount
-}
-
-func (m *MembersTenantsBulkSummary) GetFailureCount() int {
-	if m == nil {
-		return 0
-	}
-	return m.FailureCount
-}
-
-func (m *MembersTenantsBulkSummary) GetExtraProperties() map[string]interface{} {
-	if m == nil {
-		return nil
-	}
-	return m.extraProperties
-}
-
-func (m *MembersTenantsBulkSummary) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
-	}
-	m.explicitFields.Or(m.explicitFields, field)
-}
-
-// SetTotalCount sets the TotalCount field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsBulkSummary) SetTotalCount(totalCount int) {
-	m.TotalCount = totalCount
-	m.require(membersTenantsBulkSummaryFieldTotalCount)
-}
-
-// SetSuccessCount sets the SuccessCount field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsBulkSummary) SetSuccessCount(successCount int) {
-	m.SuccessCount = successCount
-	m.require(membersTenantsBulkSummaryFieldSuccessCount)
-}
-
-// SetFailureCount sets the FailureCount field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsBulkSummary) SetFailureCount(failureCount int) {
-	m.FailureCount = failureCount
-	m.require(membersTenantsBulkSummaryFieldFailureCount)
-}
-
-func (m *MembersTenantsBulkSummary) UnmarshalJSON(data []byte) error {
-	type unmarshaler MembersTenantsBulkSummary
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*m = MembersTenantsBulkSummary(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *m)
-	if err != nil {
-		return err
-	}
-	m.extraProperties = extraProperties
-	m.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (m *MembersTenantsBulkSummary) MarshalJSON() ([]byte, error) {
-	type embed MembersTenantsBulkSummary
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*m),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (m *MembersTenantsBulkSummary) String() string {
-	if m == nil {
-		return "<nil>"
-	}
-	if len(m.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(m); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", m)
-}
-
-var (
-	membersTenantsFailureItemFieldTenantID = big.NewInt(1 << 0)
-	membersTenantsFailureItemFieldStatus   = big.NewInt(1 << 1)
-	membersTenantsFailureItemFieldTitle    = big.NewInt(1 << 2)
-	membersTenantsFailureItemFieldType     = big.NewInt(1 << 3)
-)
-
-type MembersTenantsFailureItem struct {
-	TenantID TenantID `json:"tenant_id" url:"tenant_id"`
-	// Status code of failure
-	Status int `json:"status" url:"status"`
-	// A short human-readable summary of the error
-	Title string `json:"title" url:"title"`
-	// A specific error code (e.g., VALIDATION_ERROR, UNAUTHORIZED, TENANT_LIMIT_REACHED)
-	Type string `json:"type" url:"type"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (m *MembersTenantsFailureItem) GetTenantID() TenantID {
-	if m == nil {
-		return ""
-	}
-	return m.TenantID
-}
-
-func (m *MembersTenantsFailureItem) GetStatus() int {
-	if m == nil {
-		return 0
-	}
-	return m.Status
-}
-
-func (m *MembersTenantsFailureItem) GetTitle() string {
-	if m == nil {
-		return ""
-	}
-	return m.Title
-}
-
-func (m *MembersTenantsFailureItem) GetType() string {
-	if m == nil {
-		return ""
-	}
-	return m.Type
-}
-
-func (m *MembersTenantsFailureItem) GetExtraProperties() map[string]interface{} {
-	if m == nil {
-		return nil
-	}
-	return m.extraProperties
-}
-
-func (m *MembersTenantsFailureItem) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
-	}
-	m.explicitFields.Or(m.explicitFields, field)
-}
-
-// SetTenantID sets the TenantID field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsFailureItem) SetTenantID(tenantID TenantID) {
-	m.TenantID = tenantID
-	m.require(membersTenantsFailureItemFieldTenantID)
-}
-
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsFailureItem) SetStatus(status int) {
-	m.Status = status
-	m.require(membersTenantsFailureItemFieldStatus)
-}
-
-// SetTitle sets the Title field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsFailureItem) SetTitle(title string) {
-	m.Title = title
-	m.require(membersTenantsFailureItemFieldTitle)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsFailureItem) SetType(type_ string) {
-	m.Type = type_
-	m.require(membersTenantsFailureItemFieldType)
-}
-
-func (m *MembersTenantsFailureItem) UnmarshalJSON(data []byte) error {
-	type unmarshaler MembersTenantsFailureItem
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*m = MembersTenantsFailureItem(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *m)
-	if err != nil {
-		return err
-	}
-	m.extraProperties = extraProperties
-	m.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (m *MembersTenantsFailureItem) MarshalJSON() ([]byte, error) {
-	type embed MembersTenantsFailureItem
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*m),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (m *MembersTenantsFailureItem) String() string {
-	if m == nil {
-		return "<nil>"
-	}
-	if len(m.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(m); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", m)
-}
-
-var (
-	membersTenantsSuccessItemFieldTenantID  = big.NewInt(1 << 0)
-	membersTenantsSuccessItemFieldRoles     = big.NewInt(1 << 1)
-	membersTenantsSuccessItemFieldClientIDs = big.NewInt(1 << 2)
-)
-
-type MembersTenantsSuccessItem struct {
-	TenantID TenantID `json:"tenant_id" url:"tenant_id"`
-	// List of roles assigned to the tenant member
-	Roles []TenantMemberRoleEnum `json:"roles" url:"roles"`
-	// Only if nested role is editor-specific-app
-	ClientIDs []ClientID `json:"client_ids,omitempty" url:"client_ids,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (m *MembersTenantsSuccessItem) GetTenantID() TenantID {
-	if m == nil {
-		return ""
-	}
-	return m.TenantID
-}
-
-func (m *MembersTenantsSuccessItem) GetRoles() []TenantMemberRoleEnum {
-	if m == nil {
-		return nil
-	}
-	return m.Roles
-}
-
-func (m *MembersTenantsSuccessItem) GetClientIDs() []ClientID {
-	if m == nil || m.ClientIDs == nil {
-		return nil
-	}
-	return m.ClientIDs
-}
-
-func (m *MembersTenantsSuccessItem) GetExtraProperties() map[string]interface{} {
-	if m == nil {
-		return nil
-	}
-	return m.extraProperties
-}
-
-func (m *MembersTenantsSuccessItem) require(field *big.Int) {
-	if m.explicitFields == nil {
-		m.explicitFields = big.NewInt(0)
-	}
-	m.explicitFields.Or(m.explicitFields, field)
-}
-
-// SetTenantID sets the TenantID field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsSuccessItem) SetTenantID(tenantID TenantID) {
-	m.TenantID = tenantID
-	m.require(membersTenantsSuccessItemFieldTenantID)
-}
-
-// SetRoles sets the Roles field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsSuccessItem) SetRoles(roles []TenantMemberRoleEnum) {
-	m.Roles = roles
-	m.require(membersTenantsSuccessItemFieldRoles)
-}
-
-// SetClientIDs sets the ClientIDs field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MembersTenantsSuccessItem) SetClientIDs(clientIDs []ClientID) {
-	m.ClientIDs = clientIDs
-	m.require(membersTenantsSuccessItemFieldClientIDs)
-}
-
-func (m *MembersTenantsSuccessItem) UnmarshalJSON(data []byte) error {
-	type unmarshaler MembersTenantsSuccessItem
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*m = MembersTenantsSuccessItem(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *m)
-	if err != nil {
-		return err
-	}
-	m.extraProperties = extraProperties
-	m.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (m *MembersTenantsSuccessItem) MarshalJSON() ([]byte, error) {
-	type embed MembersTenantsSuccessItem
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*m),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (m *MembersTenantsSuccessItem) String() string {
-	if m == nil {
-		return "<nil>"
-	}
-	if len(m.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(m); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", m)
-}
-
 // Opaque cursor for next page; not sent if no more results
 type Next = string
-
-var (
-	notFoundErrorBodyFieldStatus  = big.NewInt(1 << 0)
-	notFoundErrorBodyFieldType    = big.NewInt(1 << 1)
-	notFoundErrorBodyFieldTitle   = big.NewInt(1 << 2)
-	notFoundErrorBodyFieldDetails = big.NewInt(1 << 3)
-)
-
-type NotFoundErrorBody struct {
-	Status  string  `json:"status" url:"status"`
-	Type    string  `json:"type" url:"type"`
-	Title   string  `json:"title" url:"title"`
-	Details *string `json:"details,omitempty" url:"details,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (n *NotFoundErrorBody) GetStatus() string {
-	if n == nil {
-		return ""
-	}
-	return n.Status
-}
-
-func (n *NotFoundErrorBody) GetType() string {
-	if n == nil {
-		return ""
-	}
-	return n.Type
-}
-
-func (n *NotFoundErrorBody) GetTitle() string {
-	if n == nil {
-		return ""
-	}
-	return n.Title
-}
-
-func (n *NotFoundErrorBody) GetDetails() string {
-	if n == nil || n.Details == nil {
-		return ""
-	}
-	return *n.Details
-}
-
-func (n *NotFoundErrorBody) GetExtraProperties() map[string]interface{} {
-	if n == nil {
-		return nil
-	}
-	return n.extraProperties
-}
-
-func (n *NotFoundErrorBody) require(field *big.Int) {
-	if n.explicitFields == nil {
-		n.explicitFields = big.NewInt(0)
-	}
-	n.explicitFields.Or(n.explicitFields, field)
-}
-
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NotFoundErrorBody) SetStatus(status string) {
-	n.Status = status
-	n.require(notFoundErrorBodyFieldStatus)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NotFoundErrorBody) SetType(type_ string) {
-	n.Type = type_
-	n.require(notFoundErrorBodyFieldType)
-}
-
-// SetTitle sets the Title field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NotFoundErrorBody) SetTitle(title string) {
-	n.Title = title
-	n.require(notFoundErrorBodyFieldTitle)
-}
-
-// SetDetails sets the Details field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NotFoundErrorBody) SetDetails(details *string) {
-	n.Details = details
-	n.require(notFoundErrorBodyFieldDetails)
-}
-
-func (n *NotFoundErrorBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler NotFoundErrorBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*n = NotFoundErrorBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *n)
-	if err != nil {
-		return err
-	}
-	n.extraProperties = extraProperties
-	n.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (n *NotFoundErrorBody) MarshalJSON() ([]byte, error) {
-	type embed NotFoundErrorBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*n),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (n *NotFoundErrorBody) String() string {
-	if n == nil {
-		return "<nil>"
-	}
-	if len(n.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(n); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", n)
-}
 
 // The fully qualified domain name of the tenant, which uniquely identifies its domain within the system. The domain is used to define the audience when interacting with the Management API, enabling programmatic management of the tenant’s configuration and resources.
 type TenantFqdn = string
 
-// Unique identifier of the tenant
+// The unique identifier of the tenant (UUID). This identifier is required for performing operations such as deleting the tenant. UUIDs ensure global uniqueness and are essential for managing tenant resources programmatically
 type TenantID = string
 
 var (
-	tenantMemberFieldID         = big.NewInt(1 << 0)
+	tenantMemberFieldMemberID   = big.NewInt(1 << 0)
 	tenantMemberFieldName       = big.NewInt(1 << 1)
 	tenantMemberFieldEmail      = big.NewInt(1 << 2)
 	tenantMemberFieldRoles      = big.NewInt(1 << 3)
@@ -1776,7 +497,7 @@ var (
 
 type TenantMember struct {
 	// Unique ID of the tenant member
-	ID string `json:"id" url:"id"`
+	MemberID string `json:"member_id" url:"member_id"`
 	// Full name of the member.
 	Name string `json:"name" url:"name"`
 	// Email of the member.
@@ -1797,11 +518,11 @@ type TenantMember struct {
 	rawJSON         json.RawMessage
 }
 
-func (t *TenantMember) GetID() string {
+func (t *TenantMember) GetMemberID() string {
 	if t == nil {
 		return ""
 	}
-	return t.ID
+	return t.MemberID
 }
 
 func (t *TenantMember) GetName() string {
@@ -1854,17 +575,19 @@ func (t *TenantMember) GetExtraProperties() map[string]interface{} {
 }
 
 func (t *TenantMember) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
 	}
-	t.explicitFields.Or(t.explicitFields, field)
+	next.Or(next, field)
+	t.explicitFields = next
 }
 
-// SetID sets the ID field and marks it as non-optional;
+// SetMemberID sets the MemberID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TenantMember) SetID(id string) {
-	t.ID = id
-	t.require(tenantMemberFieldID)
+func (t *TenantMember) SetMemberID(memberID string) {
+	t.MemberID = memberID
+	t.require(tenantMemberFieldMemberID)
 }
 
 // SetName sets the Name field and marks it as non-optional;
@@ -2038,10 +761,12 @@ func (t *TenantRoleAssignment) GetExtraProperties() map[string]interface{} {
 }
 
 func (t *TenantRoleAssignment) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
 	}
-	t.explicitFields.Or(t.explicitFields, field)
+	next.Or(next, field)
+	t.explicitFields = next
 }
 
 // SetRole sets the Role field and marks it as non-optional;
@@ -2098,420 +823,4 @@ func (t *TenantRoleAssignment) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", t)
-}
-
-var (
-	tooManyRequestsErrorBodyFieldStatus  = big.NewInt(1 << 0)
-	tooManyRequestsErrorBodyFieldType    = big.NewInt(1 << 1)
-	tooManyRequestsErrorBodyFieldTitle   = big.NewInt(1 << 2)
-	tooManyRequestsErrorBodyFieldDetails = big.NewInt(1 << 3)
-)
-
-type TooManyRequestsErrorBody struct {
-	Status  string  `json:"status" url:"status"`
-	Type    string  `json:"type" url:"type"`
-	Title   string  `json:"title" url:"title"`
-	Details *string `json:"details,omitempty" url:"details,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (t *TooManyRequestsErrorBody) GetStatus() string {
-	if t == nil {
-		return ""
-	}
-	return t.Status
-}
-
-func (t *TooManyRequestsErrorBody) GetType() string {
-	if t == nil {
-		return ""
-	}
-	return t.Type
-}
-
-func (t *TooManyRequestsErrorBody) GetTitle() string {
-	if t == nil {
-		return ""
-	}
-	return t.Title
-}
-
-func (t *TooManyRequestsErrorBody) GetDetails() string {
-	if t == nil || t.Details == nil {
-		return ""
-	}
-	return *t.Details
-}
-
-func (t *TooManyRequestsErrorBody) GetExtraProperties() map[string]interface{} {
-	if t == nil {
-		return nil
-	}
-	return t.extraProperties
-}
-
-func (t *TooManyRequestsErrorBody) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
-	}
-	t.explicitFields.Or(t.explicitFields, field)
-}
-
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TooManyRequestsErrorBody) SetStatus(status string) {
-	t.Status = status
-	t.require(tooManyRequestsErrorBodyFieldStatus)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TooManyRequestsErrorBody) SetType(type_ string) {
-	t.Type = type_
-	t.require(tooManyRequestsErrorBodyFieldType)
-}
-
-// SetTitle sets the Title field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TooManyRequestsErrorBody) SetTitle(title string) {
-	t.Title = title
-	t.require(tooManyRequestsErrorBodyFieldTitle)
-}
-
-// SetDetails sets the Details field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TooManyRequestsErrorBody) SetDetails(details *string) {
-	t.Details = details
-	t.require(tooManyRequestsErrorBodyFieldDetails)
-}
-
-func (t *TooManyRequestsErrorBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler TooManyRequestsErrorBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*t = TooManyRequestsErrorBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *t)
-	if err != nil {
-		return err
-	}
-	t.extraProperties = extraProperties
-	t.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (t *TooManyRequestsErrorBody) MarshalJSON() ([]byte, error) {
-	type embed TooManyRequestsErrorBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*t),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (t *TooManyRequestsErrorBody) String() string {
-	if t == nil {
-		return "<nil>"
-	}
-	if len(t.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(t); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", t)
-}
-
-var (
-	unauthorizedErrorBodyFieldStatus  = big.NewInt(1 << 0)
-	unauthorizedErrorBodyFieldType    = big.NewInt(1 << 1)
-	unauthorizedErrorBodyFieldTitle   = big.NewInt(1 << 2)
-	unauthorizedErrorBodyFieldDetails = big.NewInt(1 << 3)
-)
-
-type UnauthorizedErrorBody struct {
-	Status  string  `json:"status" url:"status"`
-	Type    string  `json:"type" url:"type"`
-	Title   string  `json:"title" url:"title"`
-	Details *string `json:"details,omitempty" url:"details,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UnauthorizedErrorBody) GetStatus() string {
-	if u == nil {
-		return ""
-	}
-	return u.Status
-}
-
-func (u *UnauthorizedErrorBody) GetType() string {
-	if u == nil {
-		return ""
-	}
-	return u.Type
-}
-
-func (u *UnauthorizedErrorBody) GetTitle() string {
-	if u == nil {
-		return ""
-	}
-	return u.Title
-}
-
-func (u *UnauthorizedErrorBody) GetDetails() string {
-	if u == nil || u.Details == nil {
-		return ""
-	}
-	return *u.Details
-}
-
-func (u *UnauthorizedErrorBody) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UnauthorizedErrorBody) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetStatus sets the Status field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UnauthorizedErrorBody) SetStatus(status string) {
-	u.Status = status
-	u.require(unauthorizedErrorBodyFieldStatus)
-}
-
-// SetType sets the Type field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UnauthorizedErrorBody) SetType(type_ string) {
-	u.Type = type_
-	u.require(unauthorizedErrorBodyFieldType)
-}
-
-// SetTitle sets the Title field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UnauthorizedErrorBody) SetTitle(title string) {
-	u.Title = title
-	u.require(unauthorizedErrorBodyFieldTitle)
-}
-
-// SetDetails sets the Details field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UnauthorizedErrorBody) SetDetails(details *string) {
-	u.Details = details
-	u.require(unauthorizedErrorBodyFieldDetails)
-}
-
-func (u *UnauthorizedErrorBody) UnmarshalJSON(data []byte) error {
-	type unmarshaler UnauthorizedErrorBody
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*u = UnauthorizedErrorBody(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UnauthorizedErrorBody) MarshalJSON() ([]byte, error) {
-	type embed UnauthorizedErrorBody
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*u),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UnauthorizedErrorBody) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
-}
-
-var (
-	updateMembersTenantsResponseContentFieldStatusCode = big.NewInt(1 << 0)
-	updateMembersTenantsResponseContentFieldMessage    = big.NewInt(1 << 1)
-	updateMembersTenantsResponseContentFieldSummary    = big.NewInt(1 << 2)
-	updateMembersTenantsResponseContentFieldSuccess    = big.NewInt(1 << 3)
-	updateMembersTenantsResponseContentFieldFailure    = big.NewInt(1 << 4)
-)
-
-type UpdateMembersTenantsResponseContent struct {
-	// Status code for partial response
-	StatusCode int `json:"status_code" url:"status_code"`
-	// Describing the partial error scenario
-	Message string                     `json:"message" url:"message"`
-	Summary *MembersTenantsBulkSummary `json:"summary" url:"summary"`
-	// List of successful instances
-	Success []*MembersTenantsSuccessItem `json:"success" url:"success"`
-	// List of failed instances
-	Failure []*MembersTenantsFailureItem `json:"failure" url:"failure"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (u *UpdateMembersTenantsResponseContent) GetStatusCode() int {
-	if u == nil {
-		return 0
-	}
-	return u.StatusCode
-}
-
-func (u *UpdateMembersTenantsResponseContent) GetMessage() string {
-	if u == nil {
-		return ""
-	}
-	return u.Message
-}
-
-func (u *UpdateMembersTenantsResponseContent) GetSummary() *MembersTenantsBulkSummary {
-	if u == nil {
-		return nil
-	}
-	return u.Summary
-}
-
-func (u *UpdateMembersTenantsResponseContent) GetSuccess() []*MembersTenantsSuccessItem {
-	if u == nil {
-		return nil
-	}
-	return u.Success
-}
-
-func (u *UpdateMembersTenantsResponseContent) GetFailure() []*MembersTenantsFailureItem {
-	if u == nil {
-		return nil
-	}
-	return u.Failure
-}
-
-func (u *UpdateMembersTenantsResponseContent) GetExtraProperties() map[string]interface{} {
-	if u == nil {
-		return nil
-	}
-	return u.extraProperties
-}
-
-func (u *UpdateMembersTenantsResponseContent) require(field *big.Int) {
-	if u.explicitFields == nil {
-		u.explicitFields = big.NewInt(0)
-	}
-	u.explicitFields.Or(u.explicitFields, field)
-}
-
-// SetStatusCode sets the StatusCode field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateMembersTenantsResponseContent) SetStatusCode(statusCode int) {
-	u.StatusCode = statusCode
-	u.require(updateMembersTenantsResponseContentFieldStatusCode)
-}
-
-// SetMessage sets the Message field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateMembersTenantsResponseContent) SetMessage(message string) {
-	u.Message = message
-	u.require(updateMembersTenantsResponseContentFieldMessage)
-}
-
-// SetSummary sets the Summary field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateMembersTenantsResponseContent) SetSummary(summary *MembersTenantsBulkSummary) {
-	u.Summary = summary
-	u.require(updateMembersTenantsResponseContentFieldSummary)
-}
-
-// SetSuccess sets the Success field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateMembersTenantsResponseContent) SetSuccess(success []*MembersTenantsSuccessItem) {
-	u.Success = success
-	u.require(updateMembersTenantsResponseContentFieldSuccess)
-}
-
-// SetFailure sets the Failure field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (u *UpdateMembersTenantsResponseContent) SetFailure(failure []*MembersTenantsFailureItem) {
-	u.Failure = failure
-	u.require(updateMembersTenantsResponseContentFieldFailure)
-}
-
-func (u *UpdateMembersTenantsResponseContent) UnmarshalJSON(data []byte) error {
-	type unmarshaler UpdateMembersTenantsResponseContent
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*u = UpdateMembersTenantsResponseContent(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *u)
-	if err != nil {
-		return err
-	}
-	u.extraProperties = extraProperties
-	u.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (u *UpdateMembersTenantsResponseContent) MarshalJSON() ([]byte, error) {
-	type embed UpdateMembersTenantsResponseContent
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*u),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (u *UpdateMembersTenantsResponseContent) String() string {
-	if u == nil {
-		return "<nil>"
-	}
-	if len(u.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(u); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", u)
 }

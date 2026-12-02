@@ -98,7 +98,7 @@ func TestTenantsMembersListWithWireMock(
 	}
 	_, invocationErr := client.Tenants.Members.List(
 		context.TODO(),
-		"tenantId",
+		"538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
 		request,
 		option.WithHTTPHeader(
 			http.Header{"X-Test-Id": []string{"TestTenantsMembersListWithWireMock"}},
@@ -106,5 +106,5 @@ func TestTenantsMembersListWithWireMock(
 	)
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
-	VerifyRequestCount(t, "TestTenantsMembersListWithWireMock", "GET", "/api/tenants/tenantId/members", map[string]interface{}{"take": "1", "from": "from"}, 1)
+	VerifyRequestCount(t, "TestTenantsMembersListWithWireMock", "GET", "/api/v1/tenants/538c9e21-e3d5-4ad6-b3d0-352c62369fb0/members", map[string]interface{}{"take": "1", "from": "from"}, 1)
 }

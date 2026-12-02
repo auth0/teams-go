@@ -3,12 +3,11 @@
 // # Creating a Client
 //
 // Use [New] to create a client with a team slug, automatic token management,
-// and telemetry. For the client-credentials flow, the Auth0 tenant domain is
-// passed to the option right after the context:
+// and telemetry:
 //
 //	c, err := client.New(
 //	    "acme", // team slug
-//	    option.WithClientCredentials(ctx, "acme-auth.us.auth0.com", clientID, clientSecret),
+//	    option.WithToken(token),
 //	)
 //
 // # Resource Access
