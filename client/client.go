@@ -3,6 +3,9 @@
 package client
 
 import (
+	fmt "fmt"
+
+	teams "github.com/auth0/teams-go"
 	core "github.com/auth0/teams-go/core"
 	environments "github.com/auth0/teams-go/environments"
 	internal "github.com/auth0/teams-go/internal"
@@ -23,6 +26,19 @@ type Teams struct {
 
 func NewWithOptions(opts ...option.RequestOption) *Teams {
 	options := core.NewRequestOptions(opts...)
+	if options.TeamSlug != "" {
+		teamSlug := options.TeamSlug
+		if teamSlug == "" {
+			teamSlug = "teamSlug"
+		}
+		switch options.BaseURL {
+		case "", teams.Environments.Default:
+			options.BaseURL = fmt.Sprintf(
+				"https://%s.teams.auth0.com",
+				teamSlug,
+			)
+		}
+	}
 	return &Teams{
 		Members:      client.NewClient(options),
 		Tenants:      tenantsclient.NewClient(options),
