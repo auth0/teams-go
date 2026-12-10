@@ -199,6 +199,177 @@ func (g *GetMembersResponseContent) String() string {
 }
 
 var (
+	inviteMembersResponseContentFieldID          = big.NewInt(1 << 0)
+	inviteMembersResponseContentFieldEmail       = big.NewInt(1 << 1)
+	inviteMembersResponseContentFieldRole        = big.NewInt(1 << 2)
+	inviteMembersResponseContentFieldTenantIDs   = big.NewInt(1 << 3)
+	inviteMembersResponseContentFieldTenantRoles = big.NewInt(1 << 4)
+	inviteMembersResponseContentFieldClientIDs   = big.NewInt(1 << 5)
+)
+
+type InviteMembersResponseContent struct {
+	// The unique ID of the newly created team member
+	ID string `json:"id" url:"id"`
+	// The email of the team member
+	Email string             `json:"email" url:"email"`
+	Role  TeamMemberRoleEnum `json:"role" url:"role"`
+	// The list of tenants granted to the team member
+	TenantIDs []TenantID `json:"tenant_ids,omitempty" url:"tenant_ids,omitempty"`
+	// The list the roles granted to the team member for each tenant
+	TenantRoles []TenantMemberRoleEnum `json:"tenant_roles,omitempty" url:"tenant_roles,omitempty"`
+	// The list of apps the user has access to under the editor-specific-apps role.
+	ClientIDs []ClientID `json:"client_ids,omitempty" url:"client_ids,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *InviteMembersResponseContent) GetID() string {
+	if i == nil {
+		return ""
+	}
+	return i.ID
+}
+
+func (i *InviteMembersResponseContent) GetEmail() string {
+	if i == nil {
+		return ""
+	}
+	return i.Email
+}
+
+func (i *InviteMembersResponseContent) GetRole() TeamMemberRoleEnum {
+	if i == nil {
+		return ""
+	}
+	return i.Role
+}
+
+func (i *InviteMembersResponseContent) GetTenantIDs() []TenantID {
+	if i == nil || i.TenantIDs == nil {
+		return nil
+	}
+	return i.TenantIDs
+}
+
+func (i *InviteMembersResponseContent) GetTenantRoles() []TenantMemberRoleEnum {
+	if i == nil || i.TenantRoles == nil {
+		return nil
+	}
+	return i.TenantRoles
+}
+
+func (i *InviteMembersResponseContent) GetClientIDs() []ClientID {
+	if i == nil || i.ClientIDs == nil {
+		return nil
+	}
+	return i.ClientIDs
+}
+
+func (i *InviteMembersResponseContent) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *InviteMembersResponseContent) require(field *big.Int) {
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
+	}
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InviteMembersResponseContent) SetID(id string) {
+	i.ID = id
+	i.require(inviteMembersResponseContentFieldID)
+}
+
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InviteMembersResponseContent) SetEmail(email string) {
+	i.Email = email
+	i.require(inviteMembersResponseContentFieldEmail)
+}
+
+// SetRole sets the Role field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InviteMembersResponseContent) SetRole(role TeamMemberRoleEnum) {
+	i.Role = role
+	i.require(inviteMembersResponseContentFieldRole)
+}
+
+// SetTenantIDs sets the TenantIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InviteMembersResponseContent) SetTenantIDs(tenantIDs []TenantID) {
+	i.TenantIDs = tenantIDs
+	i.require(inviteMembersResponseContentFieldTenantIDs)
+}
+
+// SetTenantRoles sets the TenantRoles field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InviteMembersResponseContent) SetTenantRoles(tenantRoles []TenantMemberRoleEnum) {
+	i.TenantRoles = tenantRoles
+	i.require(inviteMembersResponseContentFieldTenantRoles)
+}
+
+// SetClientIDs sets the ClientIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InviteMembersResponseContent) SetClientIDs(clientIDs []ClientID) {
+	i.ClientIDs = clientIDs
+	i.require(inviteMembersResponseContentFieldClientIDs)
+}
+
+func (i *InviteMembersResponseContent) UnmarshalJSON(data []byte) error {
+	type unmarshaler InviteMembersResponseContent
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = InviteMembersResponseContent(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *InviteMembersResponseContent) MarshalJSON() ([]byte, error) {
+	type embed InviteMembersResponseContent
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *InviteMembersResponseContent) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
 	listMembersResponseContentFieldMembers = big.NewInt(1 << 0)
 	listMembersResponseContentFieldNext    = big.NewInt(1 << 1)
 )
@@ -488,6 +659,35 @@ func (t *TeamMember) String() string {
 	return fmt.Sprintf("%#v", t)
 }
 
+// The role of the team member
+type TeamMemberRoleEnum string
+
+const (
+	TeamMemberRoleEnumTeamsOwner         TeamMemberRoleEnum = "teams_owner"
+	TeamMemberRoleEnumTeamsContributor   TeamMemberRoleEnum = "teams_contributor"
+	TeamMemberRoleEnumTeamsReportViewer  TeamMemberRoleEnum = "teams_report_viewer"
+	TeamMemberRoleEnumTeamsTenantManager TeamMemberRoleEnum = "teams_tenant_manager"
+)
+
+func NewTeamMemberRoleEnumFromString(s string) (TeamMemberRoleEnum, error) {
+	switch s {
+	case "teams_owner":
+		return TeamMemberRoleEnumTeamsOwner, nil
+	case "teams_contributor":
+		return TeamMemberRoleEnumTeamsContributor, nil
+	case "teams_report_viewer":
+		return TeamMemberRoleEnumTeamsReportViewer, nil
+	case "teams_tenant_manager":
+		return TeamMemberRoleEnumTeamsTenantManager, nil
+	}
+	var t TeamMemberRoleEnum
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (t TeamMemberRoleEnum) Ptr() *TeamMemberRoleEnum {
+	return &t
+}
+
 // The role of the team member. `no_role` means the member has no team-level role.
 type TeamMemberRoleResponseEnum string
 
@@ -518,4 +718,193 @@ func NewTeamMemberRoleResponseEnumFromString(s string) (TeamMemberRoleResponseEn
 
 func (t TeamMemberRoleResponseEnum) Ptr() *TeamMemberRoleResponseEnum {
 	return &t
+}
+
+var (
+	updateMembersResponseContentFieldMemberID   = big.NewInt(1 << 0)
+	updateMembersResponseContentFieldEmail      = big.NewInt(1 << 1)
+	updateMembersResponseContentFieldRole       = big.NewInt(1 << 2)
+	updateMembersResponseContentFieldName       = big.NewInt(1 << 3)
+	updateMembersResponseContentFieldGivenName  = big.NewInt(1 << 4)
+	updateMembersResponseContentFieldFamilyName = big.NewInt(1 << 5)
+	updateMembersResponseContentFieldNickname   = big.NewInt(1 << 6)
+)
+
+type UpdateMembersResponseContent struct {
+	// Unique ID of the team member.
+	MemberID string `json:"member_id" url:"member_id"`
+	// Email of the team member
+	Email string `json:"email" url:"email"`
+	// The team-level role of the team member.
+	Role TeamMemberRoleResponseEnum `json:"role" url:"role"`
+	// Full name of the team member
+	Name string `json:"name" url:"name"`
+	// First name of the team member. Returns empty string if not set.
+	GivenName string `json:"given_name" url:"given_name"`
+	// Last name of the team member. Returns empty string if not set
+	FamilyName string `json:"family_name" url:"family_name"`
+	// Nickname of the team member. Returns empty string if not set.
+	Nickname string `json:"nickname" url:"nickname"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpdateMembersResponseContent) GetMemberID() string {
+	if u == nil {
+		return ""
+	}
+	return u.MemberID
+}
+
+func (u *UpdateMembersResponseContent) GetEmail() string {
+	if u == nil {
+		return ""
+	}
+	return u.Email
+}
+
+func (u *UpdateMembersResponseContent) GetRole() TeamMemberRoleResponseEnum {
+	if u == nil {
+		return ""
+	}
+	return u.Role
+}
+
+func (u *UpdateMembersResponseContent) GetName() string {
+	if u == nil {
+		return ""
+	}
+	return u.Name
+}
+
+func (u *UpdateMembersResponseContent) GetGivenName() string {
+	if u == nil {
+		return ""
+	}
+	return u.GivenName
+}
+
+func (u *UpdateMembersResponseContent) GetFamilyName() string {
+	if u == nil {
+		return ""
+	}
+	return u.FamilyName
+}
+
+func (u *UpdateMembersResponseContent) GetNickname() string {
+	if u == nil {
+		return ""
+	}
+	return u.Nickname
+}
+
+func (u *UpdateMembersResponseContent) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpdateMembersResponseContent) require(field *big.Int) {
+	next := new(big.Int)
+	if u.explicitFields != nil {
+		next.Set(u.explicitFields)
+	}
+	next.Or(next, field)
+	u.explicitFields = next
+}
+
+// SetMemberID sets the MemberID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateMembersResponseContent) SetMemberID(memberID string) {
+	u.MemberID = memberID
+	u.require(updateMembersResponseContentFieldMemberID)
+}
+
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateMembersResponseContent) SetEmail(email string) {
+	u.Email = email
+	u.require(updateMembersResponseContentFieldEmail)
+}
+
+// SetRole sets the Role field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateMembersResponseContent) SetRole(role TeamMemberRoleResponseEnum) {
+	u.Role = role
+	u.require(updateMembersResponseContentFieldRole)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateMembersResponseContent) SetName(name string) {
+	u.Name = name
+	u.require(updateMembersResponseContentFieldName)
+}
+
+// SetGivenName sets the GivenName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateMembersResponseContent) SetGivenName(givenName string) {
+	u.GivenName = givenName
+	u.require(updateMembersResponseContentFieldGivenName)
+}
+
+// SetFamilyName sets the FamilyName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateMembersResponseContent) SetFamilyName(familyName string) {
+	u.FamilyName = familyName
+	u.require(updateMembersResponseContentFieldFamilyName)
+}
+
+// SetNickname sets the Nickname field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateMembersResponseContent) SetNickname(nickname string) {
+	u.Nickname = nickname
+	u.require(updateMembersResponseContentFieldNickname)
+}
+
+func (u *UpdateMembersResponseContent) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateMembersResponseContent
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpdateMembersResponseContent(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UpdateMembersResponseContent) MarshalJSON() ([]byte, error) {
+	type embed UpdateMembersResponseContent
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpdateMembersResponseContent) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
 }

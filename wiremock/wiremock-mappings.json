@@ -41,6 +41,37 @@
       "postServeActions": []
     },
     {
+      "id": "c3bfb10d-023a-4d96-9b3e-3497c67edd07",
+      "name": "Invite a new team member - default",
+      "request": {
+        "urlPathTemplate": "/api/v1/members",
+        "method": "POST",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": "{\n  \"id\": \"invite_abc123\",\n  \"email\": \"jane.smith@company.com\",\n  \"role\": \"teams_contributor\",\n  \"tenant_ids\": [\n    \"538c9e21-e3d5-4ad6-b3d0-352c62369fb0\",\n    \"b1c9e21e-1234-4ad6-b3d0-352c6236abcd\"\n  ],\n  \"tenant_roles\": [\n    \"owner\",\n    \"editor-users\"\n  ],\n  \"client_ids\": [\n    \"client_123\",\n    \"client_456\"\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "c3bfb10d-023a-4d96-9b3e-3497c67edd07",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
       "id": "d80b4f77-75eb-464e-8717-f38c5debf8df",
       "name": "Retrieve basic information for a specific team member - default",
       "request": {
@@ -65,6 +96,78 @@
         }
       },
       "uuid": "d80b4f77-75eb-464e-8717-f38c5debf8df",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "f525d3b9-894b-4208-9d8d-4bcca1b8abea",
+      "name": "Delete a team member - default",
+      "request": {
+        "urlPathTemplate": "/api/v1/members/{member_id}",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "member_id": {
+            "equalTo": "member_id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "\"\"",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "f525d3b9-894b-4208-9d8d-4bcca1b8abea",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "59497c28-21f0-471e-8c34-f5b8b2cddcf2",
+      "name": "Update a team member's role - default",
+      "request": {
+        "urlPathTemplate": "/api/v1/members/{member_id}",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "member_id": {
+            "equalTo": "member_id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"member_id\": \"auth0|68da0038bab277c02ed1d4c8\",\n  \"email\": \"john.doe@example.com\",\n  \"role\": \"teams_owner\",\n  \"name\": \"John Doe\",\n  \"given_name\": \"John\",\n  \"family_name\": \"Doe\",\n  \"nickname\": \"johndoe\"\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "59497c28-21f0-471e-8c34-f5b8b2cddcf2",
       "persistent": true,
       "priority": 3,
       "metadata": {
@@ -267,6 +370,114 @@
       "postServeActions": []
     },
     {
+      "id": "d0458f83-243c-41f8-bc47-15ce7a2ea53e",
+      "name": "Add to a team member's tenant access - default",
+      "request": {
+        "urlPathTemplate": "/api/v1/members/{member_id}/tenants",
+        "method": "PUT",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "member_id": {
+            "equalTo": "member_id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"status_code\": 200,\n  \"message\": \"Operation completed with errors\",\n  \"summary\": {\n    \"total_count\": 2,\n    \"success_count\": 1,\n    \"failure_count\": 1\n  },\n  \"success\": [\n    {\n      \"tenant_id\": \"538c9e21-e3d5-4ad6-b3d0-352c62369fb0\",\n      \"roles\": [\n        \"owner\",\n        \"editor-specific-apps\"\n      ],\n      \"client_ids\": [\n        \"client_123\"\n      ]\n    }\n  ],\n  \"failure\": [\n    {\n      \"tenant_id\": \"b1c9e21e-1234-4ad6-b3d0-352c6236abcd\",\n      \"status\": 409,\n      \"title\": \"This tenant is already added\",\n      \"type\": \"TENANT_ALREADY_EXISTS\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "d0458f83-243c-41f8-bc47-15ce7a2ea53e",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "20b995e2-07f2-45d2-91cd-0819c07de7b1",
+      "name": "Remove a team member's tenant access - default",
+      "request": {
+        "urlPathTemplate": "/api/v1/members/{member_id}/tenants",
+        "method": "DELETE",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "member_id": {
+            "equalTo": "member_id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"status_code\": 1,\n  \"message\": \"message\",\n  \"summary\": {\n    \"total_count\": 1,\n    \"success_count\": 1,\n    \"failure_count\": 1\n  },\n  \"success\": [\n    {\n      \"tenant_ids\": [\n        \"538c9e21-e3d5-4ad6-b3d0-352c62369fb0\"\n      ]\n    }\n  ],\n  \"failure\": [\n    {\n      \"tenant_id\": \"538c9e21-e3d5-4ad6-b3d0-352c62369fb0\",\n      \"status\": 1,\n      \"title\": \"title\",\n      \"type\": \"type\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "20b995e2-07f2-45d2-91cd-0819c07de7b1",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
+      "id": "2c8558f7-3bfd-4cdf-b9fd-686423ea3b48",
+      "name": "Update a team member's tenant access - default",
+      "request": {
+        "urlPathTemplate": "/api/v1/members/{member_id}/tenants",
+        "method": "PATCH",
+        "headers": {
+          "Authorization": {
+            "matches": "Bearer .+"
+          }
+        },
+        "pathParameters": {
+          "member_id": {
+            "equalTo": "member_id"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": "{\n  \"status_code\": 200,\n  \"message\": \"Partial success: some tenants could not be updated\",\n  \"summary\": {\n    \"total_count\": 2,\n    \"success_count\": 1,\n    \"failure_count\": 1\n  },\n  \"success\": [\n    {\n      \"tenant_id\": \"538c9e21-e3d5-4ad6-b3d0-352c62369fb0\",\n      \"roles\": [\n        \"owner\",\n        \"editor-specific-apps\"\n      ],\n      \"client_ids\": [\n        \"client_123\"\n      ]\n    }\n  ],\n  \"failure\": [\n    {\n      \"tenant_id\": \"b1c9e21e-1234-4ad6-b3d0-352c6236abcd\",\n      \"status\": 404,\n      \"title\": \"Tenant not found\",\n      \"type\": \"NOT_FOUND\"\n    }\n  ]\n}",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "uuid": "2c8558f7-3bfd-4cdf-b9fd-686423ea3b48",
+      "persistent": true,
+      "priority": 3,
+      "metadata": {
+        "mocklab": {
+          "created": {
+            "at": "2020-01-01T00:00:00.000Z",
+            "via": "SYSTEM"
+          }
+        }
+      }
+    },
+    {
       "id": "3aa2df96-5f84-44f5-9a3d-c280d232d096",
       "name": "List a member's tenant access within an environment - default",
       "request": {
@@ -351,6 +562,6 @@
     }
   ],
   "meta": {
-    "total": 9
+    "total": 15
   }
 }

@@ -119,6 +119,46 @@ func (c *Client) List(
 	return pager.GetPage(ctx, request.From)
 }
 
+// This endpoint invites a new member to the team and optionally grants them access to one or more tenants with specified roles
+//
+// Example:
+//
+//	request := &teams.InviteMembersRequestContent{
+//	    Email: "jane.smith@company.com",
+//	    Role: teams.TeamMemberRoleEnumTeamsContributor,
+//	    TenantIDs: []teams.TenantID{
+//	        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+//	        "b1c9e21e-1234-4ad6-b3d0-352c6236abcd",
+//	    },
+//	    TenantRoles: []teams.TenantMemberRoleEnum{
+//	        teams.TenantMemberRoleEnumOwner,
+//	        teams.TenantMemberRoleEnumEditorUsers,
+//	    },
+//	    ClientIDs: []teams.ClientID{
+//	        "client_123",
+//	        "client_456",
+//	    },
+//	}
+//	_, err := client.Members.Invite(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) Invite(
+	ctx context.Context,
+	request *teams.InviteMembersRequestContent,
+	opts ...option.RequestOption,
+) (*teams.InviteMembersResponseContent, error) {
+	response, err := c.WithRawResponse.Invite(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
 // Returns the team member's identity and team-level role. Tenant access is retrieved via /api/v1/members/{member_id}/tenants/{environment}.
 //
 // Example:
@@ -136,6 +176,62 @@ func (c *Client) Get(
 	response, err := c.WithRawResponse.Get(
 		ctx,
 		memberID,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// This endpoint deletes a team member from the team.
+//
+// Example:
+//
+//	err := client.Members.Delete(
+//	    context.TODO(),
+//	    "member_id",
+//	)
+func (c *Client) Delete(
+	ctx context.Context,
+	// The unique ID of the team member to delete.
+	memberID string,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.Delete(
+		ctx,
+		memberID,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// This endpoint can be used to change the team-level role for the team member
+//
+// Example:
+//
+//	request := &teams.UpdateMembersRequestContent{
+//	    Role: teams.TeamMemberRoleEnumTeamsOwner,
+//	}
+//	_, err := client.Members.Update(
+//	    context.TODO(),
+//	    "member_id",
+//	    request,
+//	)
+func (c *Client) Update(
+	ctx context.Context,
+	// The unique ID of the team member to update
+	memberID string,
+	request *teams.UpdateMembersRequestContent,
+	opts ...option.RequestOption,
+) (*teams.UpdateMembersResponseContent, error) {
+	response, err := c.WithRawResponse.Update(
+		ctx,
+		memberID,
+		request,
 		opts...,
 	)
 	if err != nil {

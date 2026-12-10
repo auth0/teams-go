@@ -73,6 +73,111 @@ _, err := client.Members.List(
 </dl>
 </details>
 
+<details><summary><code>client.Members.Invite(request) -> *teams.InviteMembersResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+This endpoint invites a new member to the team and optionally grants them access to one or more tenants with specified roles
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &teams.InviteMembersRequestContent{
+    Email: "jane.smith@company.com",
+    Role: teams.TeamMemberRoleEnumTeamsContributor,
+    TenantIDs: []teams.TenantID{
+        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+        "b1c9e21e-1234-4ad6-b3d0-352c6236abcd",
+    },
+    TenantRoles: []teams.TenantMemberRoleEnum{
+        teams.TenantMemberRoleEnumOwner,
+        teams.TenantMemberRoleEnumEditorUsers,
+    },
+    ClientIDs: []teams.ClientID{
+        "client_123",
+        "client_456",
+    },
+}
+_, err := client.Members.Invite(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**email:** `string` — The email of the team member
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**role:** `teams.TeamMemberRoleEnum` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tenantIDs:** `[]teams.TenantID` — Specifies an optional list of tenant IDs and their corresponding role assignments.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tenantRoles:** `[]teams.TenantMemberRoleEnum` — The list of roles for each tenant.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**clientIDs:** `[]teams.ClientID` — The list of apps the user has access to for the 'editor-specific-apps' role. This property is only present for this role.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Members.Get(MemberID) -> *teams.GetMembersResponseContent</code></summary>
 <dl>
 <dd>
@@ -119,6 +224,132 @@ _, err := client.Members.Get(
 <dd>
 
 **memberID:** `string` — The unique ID of the team member to retrieve.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Members.Delete(MemberID) -> error</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+This endpoint deletes a team member from the team.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+err := client.Members.Delete(
+    context.TODO(),
+    "member_id",
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**memberID:** `string` — The unique ID of the team member to delete.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Members.Update(MemberID, request) -> *teams.UpdateMembersResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+This endpoint can be used to change the team-level role for the team member
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &teams.UpdateMembersRequestContent{
+    Role: teams.TeamMemberRoleEnumTeamsOwner,
+}
+_, err := client.Members.Update(
+    context.TODO(),
+    "member_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**memberID:** `string` — The unique ID of the team member to update
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**role:** `teams.TeamMemberRoleEnum` — The new role to assign to the team member.
     
 </dd>
 </dl>
@@ -477,6 +708,268 @@ _, err := client.Environments.List(
 </details>
 
 ## Members Tenants
+<details><summary><code>client.Members.Tenants.Create(MemberID, request) -> *teams.CreateMembersTenantsResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+This endpoint can be used to add new tenants access
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &teams.CreateMembersTenantsRequestContent{
+    Tenants: []teams.TenantID{
+        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+        "b1c9e21e-1234-4ad6-b3d0-352c6236abcd",
+    },
+    Roles: []teams.TenantMemberRoleEnum{
+        teams.TenantMemberRoleEnumOwner,
+        teams.TenantMemberRoleEnumEditorSpecificApps,
+    },
+    ClientIDs: []teams.ClientID{
+        "client_123",
+        "client_456",
+    },
+}
+_, err := client.Members.Tenants.Create(
+    context.TODO(),
+    "member_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**memberID:** `string` — The unique ID of the team member to update
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tenants:** `[]teams.TenantID` — A list of tenant ids
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**roles:** `[]teams.TenantMemberRoleEnum` — List of roles to be assigned to the tenant member
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**clientIDs:** `[]teams.ClientID` — List of applications. Only if nested role is editor-specific-app
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Members.Tenants.Remove(MemberID, request) -> *teams.DeleteMembersTenantsResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+This endpoint can be used to remove tenant access
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &teams.DeleteMembersTenantsRequestContent{
+    Tenants: []teams.TenantID{
+        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+    },
+}
+_, err := client.Members.Tenants.Remove(
+    context.TODO(),
+    "member_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**memberID:** `string` — The unique ID of the team member.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tenants:** `[]teams.TenantID` — Specifies list of tenant IDs to be removed
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Members.Tenants.Update(MemberID, request) -> *teams.UpdateMembersTenantsResponseContent</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+This endpoint can be used to update existing tenant roles.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &teams.UpdateMembersTenantsRequestContent{
+    Tenants: []teams.TenantID{
+        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+    },
+    Roles: []teams.TenantMemberRoleEnum{
+        teams.TenantMemberRoleEnumOwner,
+        teams.TenantMemberRoleEnumEditorSpecificApps,
+    },
+    ClientIDs: []teams.ClientID{
+        "client_123",
+        "client_456",
+    },
+}
+_, err := client.Members.Tenants.Update(
+    context.TODO(),
+    "member_id",
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**memberID:** `string` — The unique ID of the team member to update
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**tenants:** `[]teams.TenantID` — A list of tenant ids
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**roles:** `[]teams.TenantMemberRoleEnum` — List of roles to be assigned to the tenant member
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**clientIDs:** `[]teams.ClientID` — List of applications. Only if nested role is editor-specific-app
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Members.Tenants.List(MemberID, Environment) -> *teams.ListMembersTenantsResponseContent</code></summary>
 <dl>
 <dd>

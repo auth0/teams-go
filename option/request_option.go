@@ -95,6 +95,14 @@ func WithoutRetries() *core.WithoutRetriesOption {
 	return &core.WithoutRetriesOption{}
 }
 
+// WithTeamSlug sets the "teamSlug" server URL variable, which is
+// substituted into the base URL template(s) at construction time.
+func WithTeamSlug(teamSlug string) *core.TeamSlugOption {
+	return &core.TeamSlugOption{
+		TeamSlug: teamSlug,
+	}
+}
+
 // WithToken sets the 'Authorization: Bearer <token>' request header.
 func WithToken(token string) *core.TokenOption {
 	return &core.TokenOption{

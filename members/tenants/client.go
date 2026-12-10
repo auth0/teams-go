@@ -34,6 +34,122 @@ func NewClient(options *core.RequestOptions) *Client {
 	}
 }
 
+// This endpoint can be used to add new tenants access
+//
+// Example:
+//
+//	request := &teams.CreateMembersTenantsRequestContent{
+//	    Tenants: []teams.TenantID{
+//	        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+//	        "b1c9e21e-1234-4ad6-b3d0-352c6236abcd",
+//	    },
+//	    Roles: []teams.TenantMemberRoleEnum{
+//	        teams.TenantMemberRoleEnumOwner,
+//	        teams.TenantMemberRoleEnumEditorSpecificApps,
+//	    },
+//	    ClientIDs: []teams.ClientID{
+//	        "client_123",
+//	        "client_456",
+//	    },
+//	}
+//	_, err := client.Members.Tenants.Create(
+//	    context.TODO(),
+//	    "member_id",
+//	    request,
+//	)
+func (c *Client) Create(
+	ctx context.Context,
+	// The unique ID of the team member to update
+	memberID string,
+	request *teams.CreateMembersTenantsRequestContent,
+	opts ...option.RequestOption,
+) (*teams.CreateMembersTenantsResponseContent, error) {
+	response, err := c.WithRawResponse.Create(
+		ctx,
+		memberID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// This endpoint can be used to remove tenant access
+//
+// Example:
+//
+//	request := &teams.DeleteMembersTenantsRequestContent{
+//	    Tenants: []teams.TenantID{
+//	        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+//	    },
+//	}
+//	_, err := client.Members.Tenants.Remove(
+//	    context.TODO(),
+//	    "member_id",
+//	    request,
+//	)
+func (c *Client) Remove(
+	ctx context.Context,
+	// The unique ID of the team member.
+	memberID string,
+	request *teams.DeleteMembersTenantsRequestContent,
+	opts ...option.RequestOption,
+) (*teams.DeleteMembersTenantsResponseContent, error) {
+	response, err := c.WithRawResponse.Remove(
+		ctx,
+		memberID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// This endpoint can be used to update existing tenant roles.
+//
+// Example:
+//
+//	request := &teams.UpdateMembersTenantsRequestContent{
+//	    Tenants: []teams.TenantID{
+//	        "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+//	    },
+//	    Roles: []teams.TenantMemberRoleEnum{
+//	        teams.TenantMemberRoleEnumOwner,
+//	        teams.TenantMemberRoleEnumEditorSpecificApps,
+//	    },
+//	    ClientIDs: []teams.ClientID{
+//	        "client_123",
+//	        "client_456",
+//	    },
+//	}
+//	_, err := client.Members.Tenants.Update(
+//	    context.TODO(),
+//	    "member_id",
+//	    request,
+//	)
+func (c *Client) Update(
+	ctx context.Context,
+	// The unique ID of the team member to update
+	memberID string,
+	request *teams.UpdateMembersTenantsRequestContent,
+	opts ...option.RequestOption,
+) (*teams.UpdateMembersTenantsResponseContent, error) {
+	response, err := c.WithRawResponse.Update(
+		ctx,
+		memberID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
 // This endpoint retrieves a list of all tenants within a specific environment that the team member has access to. The host environment identifier required for this request can be obtained using the /api/v1/environments endpoint.
 //
 // Example:

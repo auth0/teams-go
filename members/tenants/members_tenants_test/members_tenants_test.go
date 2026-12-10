@@ -10,6 +10,7 @@ import (
 	os "os"
 	testing "testing"
 
+	teams "github.com/auth0/teams-go"
 	client "github.com/auth0/teams-go/client"
 	option "github.com/auth0/teams-go/option"
 	require "github.com/stretchr/testify/require"
@@ -74,6 +75,110 @@ func VerifyRequestCount(
 	}
 	json.NewDecoder(resp.Body).Decode(&result)
 	require.Equal(t, expected, len(result.Requests))
+}
+
+func TestMembersTenantsCreateWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewWithOptions(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	request := &teams.CreateMembersTenantsRequestContent{
+		Tenants: []teams.TenantID{
+			"538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+			"b1c9e21e-1234-4ad6-b3d0-352c6236abcd",
+		},
+		Roles: []teams.TenantMemberRoleEnum{
+			teams.TenantMemberRoleEnumOwner,
+			teams.TenantMemberRoleEnumEditorSpecificApps,
+		},
+		ClientIDs: []teams.ClientID{
+			"client_123",
+			"client_456",
+		},
+	}
+	_, invocationErr := client.Members.Tenants.Create(
+		context.TODO(),
+		"member_id",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestMembersTenantsCreateWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestMembersTenantsCreateWithWireMock", "PUT", "/api/v1/members/member_id/tenants", nil, 1)
+}
+
+func TestMembersTenantsRemoveWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewWithOptions(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	request := &teams.DeleteMembersTenantsRequestContent{
+		Tenants: []teams.TenantID{
+			"538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+		},
+	}
+	_, invocationErr := client.Members.Tenants.Remove(
+		context.TODO(),
+		"member_id",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestMembersTenantsRemoveWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestMembersTenantsRemoveWithWireMock", "DELETE", "/api/v1/members/member_id/tenants", nil, 1)
+}
+
+func TestMembersTenantsUpdateWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewWithOptions(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithToken("test-token"),
+	)
+	request := &teams.UpdateMembersTenantsRequestContent{
+		Tenants: []teams.TenantID{
+			"538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+		},
+		Roles: []teams.TenantMemberRoleEnum{
+			teams.TenantMemberRoleEnumOwner,
+			teams.TenantMemberRoleEnumEditorSpecificApps,
+		},
+		ClientIDs: []teams.ClientID{
+			"client_123",
+			"client_456",
+		},
+	}
+	_, invocationErr := client.Members.Tenants.Update(
+		context.TODO(),
+		"member_id",
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestMembersTenantsUpdateWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestMembersTenantsUpdateWithWireMock", "PATCH", "/api/v1/members/member_id/tenants", nil, 1)
 }
 
 func TestMembersTenantsListWithWireMock(
