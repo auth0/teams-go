@@ -133,7 +133,7 @@ func TestValidateOptions_NoAuth(t *testing.T) {
 	opts := &core.RequestOptions{}
 	err := ValidateOptions("acme", opts)
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "must provide either client credentials")
+	assert.Contains(t, err.Error(), "must provide either a token source")
 }
 
 func TestValidateOptions_BothAuthModes(t *testing.T) {

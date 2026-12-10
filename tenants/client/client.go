@@ -39,6 +39,34 @@ func NewClient(options *core.RequestOptions) *Client {
 }
 
 // This endpoint retrieves a paginated list of tenants for a specified team. It supports cursor-based pagination to ensure efficient data retrieval across large datasets. If the private cloud support beta is enabled for the team, the response includes both public and private tenants; otherwise, only public tenants are returned. To navigate results, the next cursor from the response should be used to fetch subsequent pages.
+//
+// Example:
+//
+//	request := &teams.ListTenantsRequestParameters{
+//	    Take: teams.Int(
+//	        1,
+//	    ),
+//	    From: teams.String(
+//	        "from",
+//	    ),
+//	    Sort: teams.String(
+//	        "sort",
+//	    ),
+//	    Environment: teams.String(
+//	        "US-3",
+//	    ),
+//	    EnvironmentTag: teams.EnvironmentTypeEnumDevelopment.Ptr(),
+//	    Locality: teams.String(
+//	        "us",
+//	    ),
+//	    TenantName: teams.String(
+//	        "acme-development-tenant",
+//	    ),
+//	}
+//	_, err := client.Tenants.List(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) List(
 	ctx context.Context,
 	request *teams.ListTenantsRequestParameters,
@@ -50,7 +78,7 @@ func (c *Client) List(
 		c.baseURL,
 		"https://teamSlug.teams.auth0.com",
 	)
-	endpointURL := baseURL + "/api/tenants"
+	endpointURL := baseURL + "/api/v1/tenants"
 	queryParams, err := internal.QueryValuesWithDefaults(
 		request,
 		map[string]any{
@@ -94,7 +122,7 @@ func (c *Client) List(
 			Results:  results,
 			Response: response,
 			Next:     next,
-			Done:     next == zeroValue,
+			Done:     next == zeroValue || *next == "",
 		}
 	}
 	pager := internal.NewCursorPager(
@@ -106,6 +134,19 @@ func (c *Client) List(
 }
 
 // This endpoint creates a new tenant under your team. Upon successful creation, the response includes the tenant's details and management client credentials. The tenant type (public or private) is determined by the attributes in the request payload. Refer to the payload schema for required attributes.
+//
+// Example:
+//
+//	request := &teams.CreateTenantsRequestContent{
+//	    PublicCloudPayload: &teams.PublicCloudPayload{
+//	        AdminEmail: "admin_email",
+//	        Locality: "us",
+//	    },
+//	}
+//	_, err := client.Tenants.Create(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) Create(
 	ctx context.Context,
 	request *teams.CreateTenantsRequestContent,
@@ -123,6 +164,13 @@ func (c *Client) Create(
 }
 
 // This endpoint retrieves all metadata for a specific tenant, including the tenant's unique ID, name, domain, environment, locality, environment type, and creation date. It is useful for obtaining comprehensive information about a tenant for display in dashboards, auditing, or automated management tasks. The response includes all relevant fields required to identify and manage the tenant programmatically
+//
+// Example:
+//
+//	_, err := client.Tenants.Get(
+//	    context.TODO(),
+//	    "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+//	)
 func (c *Client) Get(
 	ctx context.Context,
 	// The unique ID of the tenant to retrieve (UUID format)
@@ -140,7 +188,14 @@ func (c *Client) Get(
 	return response.Body, nil
 }
 
-// Delete a tenant from the current team
+// Delete a tenant from the current team. Tenants tagged as Production cannot be deleted through this API. To protect a tenant from accidental deletion, tag it as Production via Tenant Settings. [Link](https://auth0.com/docs/get-started/tenant-settings#environment-tag).
+//
+// Example:
+//
+//	err := client.Tenants.Delete(
+//	    context.TODO(),
+//	    "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
+//	)
 func (c *Client) Delete(
 	ctx context.Context,
 	// The id of the tenant to delete
