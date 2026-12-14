@@ -23,7 +23,6 @@ The Auth0 Teams Go SDK provides convenient, strongly-typed access to the Auth0 T
 
 - [Godoc](https://pkg.go.dev/github.com/auth0/teams-go) - the generated API documentation for this SDK.
 - [Examples](./examples.md) - telemetry, debug logging, and other usage examples.
-- [Runnable examples](./examples) - a `go run`-able program for each authentication mode and resource.
 - [API Reference](./reference.md) - a full reference for every endpoint and type in this library.
 - [Docs site](https://www.auth0.com/docs) - explore our documentation, quickstart guides, and API reference.
 
@@ -64,23 +63,10 @@ func do() {
     if err != nil {
         return
     }
-    request := &teams.InviteMembersRequestContent{
-        Email: "jane.smith@company.com",
-        Role:  teams.TeamMemberRoleEnumTeamsContributor,
-        TenantIDs: []teams.TenantID{
-            "538c9e21-e3d5-4ad6-b3d0-352c62369fb0",
-            "b1c9e21e-1234-4ad6-b3d0-352c6236abcd",
-        },
-        TenantRoles: []teams.TenantMemberRoleEnum{
-            teams.TenantMemberRoleEnumOwner,
-            teams.TenantMemberRoleEnumEditorUsers,
-        },
-        ClientIDs: []teams.ClientID{
-            "client_123",
-            "client_456",
-        },
+    request := &teams.ListTenantsRequestParameters{
+        TenantName: teams.String("acme-development-tenant"),
     }
-    c.Members.Invite(
+    c.Tenants.List(
         context.TODO(),
         request,
     )
@@ -150,7 +136,7 @@ c, err := client.New(
 )
 
 // Specify options for an individual request.
-response, err := c.Members.Invite(
+response, err := c.Tenants.List(
     ...,
     option.WithToken("<token>"),
 )
@@ -161,7 +147,7 @@ response, err := c.Members.Invite(
 You can access the raw HTTP response data by using the `WithRawResponse` field on the client. This is useful when you need to examine the response headers received from the API call. (When the endpoint is paginated, the raw HTTP response data will be included automatically in the Page response object.)
 
 ```go
-response, err := client.Members.WithRawResponse.Invite(...)
+response, err := client.Tenants.WithRawResponse.List(...)
 if err != nil {
     return err
 }
@@ -174,7 +160,7 @@ fmt.Printf("Got status code: %d", response.StatusCode)
 Structured error types are returned from API calls that return non-success status codes. These errors are compatible with the `errors.Is` and `errors.As` APIs, so you can access the error like so:
 
 ```go
-response, err := client.Members.Invite(...)
+response, err := client.Tenants.Get(...)
 if err != nil {
     var apiError *core.APIError
     if errors.As(err, apiError) {
@@ -201,7 +187,7 @@ type ExampleRequest struct {
 request := &ExampleRequest{}
 request.SetName(nil)
 
-response, err := client.Members.Invite(ctx, request, ...)
+response, err := client.Tenants.Create(ctx, request, ...)
 ```
 
 ## Retries
@@ -233,7 +219,7 @@ c, err := client.New(
     option.WithMaxAttempts(1),
 )
 
-response, err := c.Members.Invite(
+response, err := c.Tenants.List(
     ...,
     option.WithMaxAttempts(1),
 )
@@ -247,7 +233,7 @@ Setting a timeout for each individual request is as simple as using the standard
 ctx, cancel := context.WithTimeout(ctx, time.Second)
 defer cancel()
 
-response, err := client.Members.Invite(ctx, ...)
+response, err := client.Tenants.List(ctx, ...)
 ```
 
 ## Feedback
