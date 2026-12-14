@@ -22,12 +22,11 @@
 //
 // The top-level client exposes API resources through a nested structure:
 //
-//	c.Members              // List, invite, get, update, and remove members
+//	c.Members              // List and get members
 //	c.Members.Tenants      // Tenant membership for a member
-//	c.Tenants              // List, create, get, update, and delete tenants
+//	c.Tenants              // List, create, get, and delete tenants
 //	c.Tenants.Members      // Member management scoped to a tenant
-//	c.Environments         // Manage tenant environments
-//	c.Activity             // Read team activity logs
+//	c.Environments         // List tenant environments
 //
 // # Error Handling
 //

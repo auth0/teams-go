@@ -18,8 +18,7 @@
 //	c.Members.Tenants      // Tenant membership for a member
 //	c.Tenants              // Tenant management
 //	c.Tenants.Members      // Member management scoped to a tenant
-//	c.Environments         // Tenant environment management
-//	c.Activity             // Team activity logs
+//	c.Environments         // Tenant environment listing
 //
 // Each sub-client also exposes a WithRawResponse field for accessing full
 // HTTP response details (status code, headers, and body).
